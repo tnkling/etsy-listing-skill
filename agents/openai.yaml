@@ -1,0 +1,4 @@
+interface:
+  display_name: "Etsy Listing Skill"
+  short_description: "Draft, research and audit Etsy listings"
+  default_prompt: "Use $etsy-listing-skill to turn my product photos and specs into a checked Etsy listing."

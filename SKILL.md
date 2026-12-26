@@ -1,0 +1,51 @@
+---
+name: etsy-listing-skill
+description: Create, critique or improve Etsy product listings from photos, specs, shop stats or existing copy. Use for Etsy search terms, titles, tags, descriptions, photo plans, competitor comparisons and conversion experiments for physical, print-on-demand or digital goods.
+---
+
+# Etsy Listing Skill
+
+Start with the purchase decision. Identify what the buyer receives, what makes this specific offer worth choosing, and the most consequential misunderstanding to prevent. Let those answers determine the first photo, title and first two sentences. Keep the seller's voice.
+
+## Choose the work
+
+- For a narrow request, deliver just the requested fields and any essential caveat.
+- For full listings and full rewrites, default to live research before drafting unless the user opts out or supplies a research set. Once the offer is clear, follow [Buyer research](references/research.md). Use web search and open public Etsy pages. Share one comparison across genuinely similar variants. If access is limited, continue with an explicitly provisional draft. For a batch, group multiple views of one product together. Carry shared specs only across confirmed variants. Check each listing separately.
+- For a live listing, preserve working search terms and accurate details. Identify the largest supported obstacle, show the exact edit and explain what it addresses. If the user supplies metrics, asks for research, or wants to learn from bestsellers, use [Buyer research](references/research.md). Keep unrelated edits optional.
+- For policy, current limits, category-specific choices or uncertain eligibility, consult [Etsy sources](references/etsy.md) and verify the relevant live guidance. Distinguish Etsy requirements, writing advice and your own hypotheses. If verification fails, flag the specific uncertainty.
+
+## Establish the offer
+
+Use the seller's information for product facts. Use photos for visible details. A linen texture does not establish fiber content. Resolve contradictory facts before presenting affected claims as final. Never borrow specifications, testimonials or guarantees from other listings.
+
+If the product itself is ambiguous, ask one short question that unlocks the draft (for example, whether the buyer gets a finished sweater or a PDF pattern). Otherwise draft what is supported and group unresolved details in a private seller note. Keep placeholders and research notes out of buyer copy. Use the shop language for all listing fields. If unknown, follow existing listing copy or the request language and state the assumption. Keep translations separate.
+
+- **Physical goods** — establish quantity, scale, included accessories, fit or compatibility, materials and care where relevant. Distinguish props from included items. Give measurements in the buyer's market units when useful, preserving precision.
+- **Custom or partner-made** — clarify who designed and produced the item, the buyer's input, available choices, and what happens after ordering. Check partner disclosure, origin and image rules. Include a sample personalization entry only when the seller can fulfill it.
+- **Digital** — make the format unmistakable immediately. Explain files, sizes, software, editability, delivery method and usage rights only as established. Distinguish instant downloads from custom work. Avoid shipping language and physical variation controls.
+
+Flag material eligibility, rights or safety concerns before calling a draft ready. Do not assume production method, certifications, brand affiliation, shipping dates or the seller's policies.
+
+## Compose around buyer questions
+
+For full drafts, titles, tags or SEO audits, use [Search and tag selection](references/seo.md) to build, compare and prune search phrases before writing.
+
+1. Choose one specific buyer query that accurately names the offer. Compare plausible alternatives on fit, evidence and clarity. Avoid declaring a keyword popular without data. Recommend the most specific supported category and available attributes. Mark an unverified category as a search suggestion.
+2. Write a readable title with the item and decisive traits early. Prefer under 15 words where natural. Use occasion or recipient terms only when they define the product. Skip promotional language and synonym chains.
+3. Open with a concrete answer to “what arrives?” and a reason to choose it grounded in a feature. Then answer likely objections in order of importance. Use short paragraphs or scannable details. Explain selection and ordering where needed. Avoid repeating the title, generic praise and shop-wide boilerplate.
+4. Use up to 13 distinct tags, aiming for all 13 when relevant. Combine natural phrases for product, design, use, fit, audience or technique. Spend slots on additional search intents. Avoid exact duplicates of categories and attributes, trivial plurals and irrelevant gift terms. If facts run out, leave slots open.
+5. Recommend a lead image and the next images needed to resolve uncertainty, such as an in-hand size comparison or a preview of included pages. For supplied photos write concise, distinct alt text describing visible details. Keep proposed shots separate from observed photos.
+
+## Deliver and check
+
+For a full draft, lead with clean, separately copyable title, description and comma-separated tags. Follow with relevant shop settings, materials, options and image guidance. Keep seller-only checks, sources and any proposed experiment separate. Adapt to the requested format. Never publish or change a shop on a drafting request.
+
+Before delivery run the bundled Python 3 checker on generated fields when available. Resolve errors, review warnings, and recheck. Supply only fields being checked as JSON via stdin, using the actual final wording. For tags use an array, not the display string.
+
+```sh
+python3 scripts/check.py <<'JSON'
+{"title":"Printable A4 Weekly Meal Planner PDF","tags":["meal planner pdf","weekly menu"],"alt_text":["A weekly grid with a grocery list along the right edge."]}
+JSON
+```
+
+Run from the skill directory. If unavailable, manually check the limits in [Etsy sources](references/etsy.md). Report counts briefly for full drafts. The checker cannot establish relevance, truth, eligibility or ranking. Also compare the title, first image, description, options and tags for conflicting promises.
