@@ -8,7 +8,11 @@ Choose the setup for your assistant. Live comparisons require web access. The op
 
 ### Claude.ai and Cowork
 
-[Download the repository ZIP](https://github.com/tnkling/etsy-listing-skill/archive/refs/heads/main.zip) and extract it. Rename the extracted folder from `etsy-listing-skill-main` to `etsy-listing-skill`, then ZIP that folder so the archive contains `etsy-listing-skill/SKILL.md`. In [Claude’s Skills settings](https://claude.ai/customize/skills/yours), choose **+ → Create skill → Upload a skill**. Upload the new ZIP and enable the skill.
+1. **[Download etsy-listing-skill.zip for Claude](https://github.com/tnkling/etsy-listing-skill/releases/latest/download/etsy-listing-skill.zip)** and leave it zipped.
+2. In Claude, open [Plugins](https://claude.ai/plugins) and choose **Add → Upload plugin**. If your sidebar shows **Customize**, use **Customize → Skills → + → Create skill → Upload a skill** instead.
+3. Select `etsy-listing-skill.zip`, enable the skill if prompted, and try a prompt below.
+
+The link above downloads the packaged skill with the folder name Claude expects. GitHub’s **Code → Download ZIP** and **Source code (zip)** links are for the source files and add a branch or version suffix to the folder name. For help, see [Anthropic’s upload instructions](https://support.claude.com/en/articles/12512180-use-skills-in-claude).
 
 ### Claude Code
 
