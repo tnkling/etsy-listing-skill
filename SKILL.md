@@ -1,6 +1,6 @@
 ---
 name: etsy-listing-skill
-description: Create, critique or improve Etsy product listings from photos, specs, shop stats or existing copy. Use for Etsy search terms, titles, tags, descriptions, photo plans, competitor comparisons and conversion experiments for physical, print-on-demand or digital goods.
+description: Create, critique or improve Etsy product listings from photos, specs, shop stats or existing copy. Use for Etsy search terms, titles, tags, descriptions, photo plans, variations, dropdowns, personalization prompts, buyer inputs, competitor comparisons and conversion experiments for physical, print-on-demand or digital goods.
 ---
 
 # Etsy Listing Skill
@@ -26,6 +26,10 @@ If the product itself is ambiguous, ask one short question that unlocks the draf
 
 Flag material eligibility, rights or safety concerns before calling a draft ready. Do not assume production method, certifications, brand affiliation, shipping dates or the seller's policies.
 
+## Design the order form
+
+For every full listing, decide whether the buyer needs to choose or provide anything beyond quantity. If the offer is fixed, say so briefly in seller notes and skip extra fields. For customization, variants, uncertain choices or an order form audit, read [Buyer inputs](references/buyer-inputs.md). Do this before writing the ordering instructions. Return a field-by-field plan with exact labels, options, required status, buyer-facing text, examples and a short checkout test. Separate suggested features from confirmed choices. A request for a personalization prompt alone needs only the relevant settings and paste-ready text.
+
 ## Compose around buyer questions
 
 For full drafts, titles, tags or SEO audits, use [Search and tag selection](references/seo.md) to build, compare and prune search phrases before writing.
@@ -40,7 +44,7 @@ For full drafts, titles, tags or SEO audits, use [Search and tag selection](refe
 
 For a full draft, lead with clean, separately copyable title, description and comma-separated tags. Follow with relevant shop settings, materials, options and image guidance. Keep seller-only checks, sources and any proposed experiment separate. Adapt to the requested format. Never publish or change a shop on a drafting request.
 
-Before delivery run the bundled Python 3 checker on generated fields when available. Resolve errors, review warnings, and recheck. Supply only fields being checked as JSON via stdin, using the actual final wording. For tags use an array, not the display string.
+Before delivery run the bundled Python 3 checker on generated fields when available. Resolve errors, review warnings, and recheck. Supply only fields being checked as JSON via stdin, using the actual final wording. For tags use an array. For order forms include the supported settings in the optional `order_form` object described in [Buyer inputs](references/buyer-inputs.md). Use fictional examples only.
 
 ```sh
 python3 scripts/check.py <<'JSON'

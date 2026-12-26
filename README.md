@@ -1,34 +1,54 @@
 # Etsy Listing Skill
 
-An AI skill for Etsy sellers. Turn product photos and specs into original listings, research comparable products, and improve titles, descriptions and tags using Etsy’s SEO guidance.
+Turn product photos, specifications or existing shop copy into Etsy listings. Research comparable items, write original titles and descriptions, choose search terms and tags, and design the buyer's order form.
+
+**[Download for Claude](https://github.com/tnkling/etsy-listing-skill/releases/latest/download/etsy-listing-skill.zip)** · **[Download for Gemini Apps](https://github.com/tnkling/etsy-listing-skill/releases/latest/download/etsy-listing-skill-gemini.zip)** · [Install in a coding agent](#coding-agents)
+
+## Example
+
+> I sell luggage tags in navy and tan. I track stock by color. Buyers choose Block or Script lettering and enter a name up to 12 characters. What should I ask at checkout?
+
+| Field | Control | Settings |
+| --- | --- | --- |
+| Tag color | Variation | Navy, Tan. Track stock by color. |
+| Lettering style | Custom options → List of options | Required. Block, Script. |
+| Name on front | Custom options → Text box | Required. Limit of 12 characters. |
+
+**Buyer instructions**
+
+> Enter one name exactly as it should appear on the front. Use up to 12 characters, including spaces. Example: Mia Rose.
+
+The skill also suggests upload instructions, optional fields, photo guides and checks for incompatible choices. For fixed products it can recommend skipping extra inputs. Only offer choices you can fulfill.
 
 ## Installation
 
-Choose the setup for your assistant. Live comparisons require web access. The optional field checker uses Python 3 with no additional packages. The skill drafts content without publishing to Etsy or requiring an Etsy API key.
-
 ### Claude.ai and Cowork
 
-1. **[Download etsy-listing-skill.zip for Claude](https://github.com/tnkling/etsy-listing-skill/releases/latest/download/etsy-listing-skill.zip)** and leave it zipped.
-2. In Claude, open [Plugins](https://claude.ai/plugins) and choose **Add → Upload plugin**. If your sidebar shows **Customize**, use **Customize → Skills → + → Create skill → Upload a skill** instead.
-3. Select `etsy-listing-skill.zip`, enable the skill if prompted, and try a prompt below.
+1. Download [etsy-listing-skill.zip](https://github.com/tnkling/etsy-listing-skill/releases/latest/download/etsy-listing-skill.zip). Keep it zipped.
+2. In [Claude Plugins](https://claude.ai/plugins), choose **Add → Upload plugin**. If your sidebar shows Customize, use **Customize → Skills → + → Create skill → Upload a skill**.
+3. Select the ZIP and enable the skill. See [Claude’s guide](https://support.claude.com/en/articles/12512180-use-skills-in-claude).
 
-The link above downloads the packaged skill with the folder name Claude expects. GitHub’s **Code → Download ZIP** and **Source code (zip)** links are for the source files and add a branch or version suffix to the folder name. For help, see [Anthropic’s upload instructions](https://support.claude.com/en/articles/12512180-use-skills-in-claude).
+### Gemini Apps
 
-### Claude Code
+Download [etsy-listing-skill-gemini.zip](https://github.com/tnkling/etsy-listing-skill/releases/latest/download/etsy-listing-skill-gemini.zip). On the Gemini Skills page, choose **Create → Upload**, select the ZIP and finish the upload. Availability depends on your account. See [Google’s import guide](https://support.google.com/gemini/answer/18977944?hl=en).
+
+Both packages include the same instructions, references and offline checker. Claude gets a named folder inside the ZIP. Gemini gets `SKILL.md` at the archive root. Use the download links above to skip manual repacking. GitHub’s automatic source archives contain the whole development repository.
+
+### Coding agents
+
+For [Codex](https://developers.openai.com/codex/skills/), [Gemini CLI](https://geminicli.com/docs/cli/using-agent-skills/) and [Google Antigravity](https://antigravity.google/docs/skills/), install once in the shared user skills directory.
+
+```sh
+git clone https://github.com/tnkling/etsy-listing-skill.git "$HOME/.agents/skills/etsy-listing-skill"
+```
+
+For [Claude Code](https://code.claude.com/docs/en/skills), use its personal skills directory.
 
 ```sh
 git clone https://github.com/tnkling/etsy-listing-skill.git "$HOME/.claude/skills/etsy-listing-skill"
 ```
 
-In Claude Code, type `/etsy-listing-skill` followed by your request.
-
-### Codex
-
-Clone this repository into your personal skills directory, then open a new Codex chat.
-
-```sh
-git clone https://github.com/tnkling/etsy-listing-skill.git "${CODEX_HOME:-$HOME/.codex}/skills/etsy-listing-skill"
-```
+Start a new session. Ask for the skill by name, use `$etsy-listing-skill` in Codex or `/etsy-listing-skill` in Claude Code. For other [Agent Skills](https://agentskills.io/) clients, place the extracted `etsy-listing-skill` folder from the Claude download in the client’s skills directory. Tools and supported features vary by client.
 
 ## Try it
 
@@ -40,12 +60,16 @@ Attach a product photo or paste your current listing. Include what the buyer rec
 
 > Use the Etsy Listing Skill to compare my listing with these three links. What questions do other sellers answer before I do? Rewrite just my opening paragraph.
 
+> My custom portrait needs one pet photo and an optional name. Suggest the fewest buyer fields, write the prompts and show what happens when the name is blank.
+
 ## How it works
 
 Full drafts start with public product research by default. The agent looks for close substitutes, checks visible item-level demand signals and links to the examples it used. It uses [Etsy’s keyword guidance](https://www.etsy.com/seller-handbook/article/382774281517) to distribute phrases across fields, then reviews tag coverage and checks lengths.
 
 Public pages can be incomplete. Review counts cannot establish sales rankings, and suggested tags are original candidates. For stronger evidence, supply relevant shop stats or [Marketplace Insights](https://help.etsy.com/hc/en-us/articles/35122361353239-How-Do-I-Use-Etsy-s-Marketplace-Insights-Tool) results. Say “skip web research” to use only your inputs.
 
-The checker catches length errors and flags repeated or overlapping phrases for review. Run the tests with `python3 -m unittest discover -s tests`. Always verify product claims and current Etsy requirements before publishing.
+The optional Python 3 checker runs offline without dependencies. It checks field lengths, tag overlap and [buyer input settings](references/buyer-inputs.md). Without Python, the assistant can review these manually. The skill drafts content without publishing or requiring an Etsy API key. Always verify claims and shop-specific controls before publishing.
+
+Run `python3 -m unittest discover -s tests` to test the checker and `python3 tools/package.py` to build both archives in `dist/`.
 
 Independent project, unaffiliated with Etsy. Released under the [MIT License](LICENSE).
