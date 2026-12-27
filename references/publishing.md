@@ -49,15 +49,51 @@ Save a private plan outside the repository next to the named assets. Use relativ
 }
 ```
 
-- Images are public listing previews in display order. Files are customer downloads, never source folders, internal reports or promotional mockups. Inspect each file and its contents. An incomplete private draft may omit assets. Activation requires an image and an attached file for an instant download. Handle made-to-order digital sales in Shop Manager.
-- For physical products set type to physical, omit files and set shipping_profile_id and readiness_state_id inside listing. Include return_policy_id where applicable. Include shop_section_id, materials, production_partner_ids, is_taxable or item dimensions and units when relevant. The helper does not create profiles or set variation inventory, product attributes, regional safety data, video or paid personalization. Complete those settings in Shop Manager before approving the listing. Never silently flatten multiple SKUs or omit required disclosures.
+- Images are public listing previews in display order. Files are customer downloads, never source folders, internal reports or promotional mockups. Inspect each file and its contents. An incomplete private draft may omit assets. Activation requires an image and an attached file for an instant download. For a seller-made digital file use type `download` and when_made `made_to_order`. Leave files empty. Never attach a dummy instant download. Verify the delivery type in the actual draft. If the API does not confirm it, finish in Shop Manager.
+- For physical products set type to physical, omit files and set shipping_profile_id and readiness_state_id inside listing. Include return_policy_id where applicable. Include shop_section_id, materials, production_partner_ids, is_taxable or item dimensions and units when relevant. The helper does not create profiles or set variation inventory, product attributes, regional safety data or video. Complete those settings in Shop Manager before approving the listing. Never silently flatten multiple SKUs or omit required disclosures.
 - Optional top-level personalization is an array of text, list or upload settings from [Buyer inputs](buyer-inputs.md). Use label and required on each. Add limit for text, options for list, files and optional labels for upload. Instructions are optional except on dropdowns where they must be absent. Use `{"type":"text","label":"Name on front","required":true,"limit":12,"instructions":"Enter one name exactly as it should appear."}` for example. Follow the [API's field constraints](https://developers.etsy.com/documentation/tutorials/personalization-migration/). Confirm the final form in Shop Manager.
+
+## Made-to-order settings
+
+Read [Custom work and fulfillment](made-to-order.md). The optional listing flag `is_customizable` controls whether a buyer can contact the shop about a custom request where supported. It does not create buyer fields. A seller-only draft and an Etsy private custom order are different. Do not use the public activation command for a private commission.
+
+- For physical work produced after purchase use `when_made: made_to_order` and select the correct made-to-order profile. Before creating, the publisher checks the shop and profile type. If Etsy hides the processing profile on review, confirm it and any per-variation timing in Shop Manager before approving. Check partners, capacity and production deadlines separately.
+- For seller-made digital items, public preview images remain necessary. The publisher checks for a confirmed digital made-to-order state and no attached instant files. Complete the order with the finished file later in Etsy. If the file endpoint or delivery flag cannot be verified, inspect Shop Manager before proceeding.
+- Example top-level personalization for a portrait with an optional paid inscription in a USD shop:
+
+```json
+{"personalization":[
+  {"type":"upload","label":"Pet photo","required":true,"files":1,"instructions":"Upload one clear photo showing the whole face, including both ears."},
+  {"type":"text","label":"Name below portrait","required":false,"limit":16,"instructions":"Enter the exact name or leave blank for no name.","add_on_price":"4.50"}
+]}
+```
+
+Only charge a seller-confirmed [optional text add-on](https://developers.etsy.com/documentation/tutorials/personalization-addon-pricing/). Use a decimal string in shop currency, omit the key for free fields and confirm any currency-specific bounds in Etsy. Required text, dropdowns and uploads cannot carry this fee. The publisher checks returned question types, labels, limits, options and fees. If any mismatch occurs, check the existing draft and receipt. Never publish a partial draft or retry by creating a second copy.
+
+## Add buyer fields to an existing listing
+
+Use a fields-only JSON file to add personalization without recreating a draft. For example, save this as fields.json. Use only confirmed settings and keep the file outside the repository.
+
+```json
+{"personalization":[
+  {"type":"text","label":"Name on front","required":true,"limit":12,"instructions":"Enter one name exactly as it should appear. Up to 12 characters including spaces. Example: Mia Rose."},
+  {"type":"list","label":"Lettering style","required":true,"options":["Block","Script"]},
+  {"type":"text","label":"Back engraving","required":false,"limit":24,"instructions":"Enter the message for the back. Leave blank for a plain back.","add_on_price":"4.50"}
+]}
+```
+
+1. Run `python -m publisher preview-fields LISTING_ID /path/to/fields.json`. Check the shop, title, state, existing_count and complete combined form. Show the seller exactly what buyers will see. The fee is in shop currency. Omit it unless authorized.
+2. Etsy replaces the entire form on POST. The client reads existing questions, retains their IDs, options and prices and appends new questions. Stop if a prior question needs editing, the form is ambiguous or any field cannot be preserved. Use Shop Manager to edit or remove fields. Avoid concurrent changes.
+3. Only when authorized to change this listing, run `python -m publisher add-fields LISTING_ID /path/to/fields.json --confirm FIELDS_TOKEN`. For a live listing this affects buyers immediately. Only append `--allow-active` after explicit approval of the live change. This command does not activate a draft.
+4. The client checks the API response and reads back both the personalization flag and saved fields. Verify the buyer view when available. Check a blank optional input and one filled order without purchasing. If the outcome is uncertain, inspect the actual form before any further write.
+
+Without the client, use Etsy Shop Manager → Listings → select the item → Item options → Custom options → Add field. Choose Text box, List of options or File upload and set each required toggle. Check the [official setup guide](https://help.etsy.com/hc/en-us/articles/360000344528-How-to-Offer-Personalized-Listings) for availability. Saving changes on a live listing requires authorization.
 
 ## Create a real draft
 
 1. Run `python -m publisher preview /path/to/plan.json`. This reads local files only. Check the exact plan, first photo, buyer downloads, shop, amount, currency, quantity, renewal and personalization against the seller's instructions. Correct mismatches and rerun preview. The draft_token binds the plan and asset contents. It is a change detector, never evidence of consent.
 2. Only with shop draft authorization run `python -m publisher create /path/to/plan.json --confirm DRAFT_TOKEN` using that preview's actual token. Creation sends the [draft and uploads](https://developers.etsy.com/documentation/tutorials/listings/) to the authenticated shop. It never activates the listing.
-3. Record the shop and returned listing ID. Compare `python -m publisher review LISTING_ID` with the approved inputs including actual filenames, photo count, personalization and price. Identify any manual settings or missing uploads. Do not call a partial draft complete.
+3. Record the shop and returned listing ID. Use `python -m publisher review LISTING_ID --plan /path/to/plan.json` to compare saved buyer questions against the original full plan. Compare the result with the approved inputs including actual filenames, photo count, personalization and price. Identify any manual settings or missing uploads. Do not call a partial draft complete.
 
 The client creates a local plan.json.receipt.jsonl before the first POST. If interrupted, read the receipt. Use `python -m publisher drafts` (additional pages via --offset 50) and `python -m publisher status LISTING_ID` to reconcile. An error can leave a private draft or an uncertain result. Do not retry writes automatically or bypass a receipt by renaming the plan. Finish partial uploads in Shop Manager. Only after verifying no draft was created may the seller archive a failed receipt and authorize another attempt.
 

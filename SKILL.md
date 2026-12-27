@@ -1,6 +1,6 @@
 ---
 name: etsy-listing-skill
-description: Write, critique, save private Etsy drafts, upload assets or publish reviewed listings from photos, specs, shop stats or existing copy. Use for Etsy search terms, titles, tags, descriptions, photo plans, variations, dropdowns, personalization prompts, buyer inputs, competitor comparisons and conversion experiments for physical, print-on-demand or digital goods.
+description: Write, critique, save private Etsy drafts, upload assets or publish reviewed listings from photos, specs, shop stats or existing copy. Use for Etsy search terms, titles, tags, descriptions, photo plans, variations, dropdowns, personalization, custom commissions, made-to-order goods, buyer inputs, competitor comparisons and conversion experiments for physical, print-on-demand or digital goods.
 ---
 
 # Listing Skill for Etsy Sellers
@@ -29,6 +29,10 @@ If the product itself is ambiguous, ask one short question that unlocks the draf
 Flag material eligibility, rights or safety concerns before calling a draft ready. Do not assume production method, certifications, brand affiliation, shipping dates or the seller's policies.
 
 ## Design the order form
+
+When the seller asks to let customers customize a listing, the deliverable is a buyer-facing Etsy Custom options form. For a new shop draft, include actual top-level `personalization` questions in the publisher plan. For an existing listing, use the [add-fields workflow](references/publishing.md) after authorization. The listing description and `is_customizable` flag alone do not create checkout inputs. Show a concise buyer preview with exact labels, options, required or optional status, placement, fees and text limits. Distinguish proposed fields from API-verified fields. If no shop connection is available, supply the exact manual setup instead of claiming activation.
+
+For custom, personalized, made-to-order or ambiguous offers, use [Custom work and fulfillment](references/made-to-order.md) before selecting settings or publishing. Distinguish buyer-edited templates, seller-made files, physical production and one-buyer commissions. Give paste-ready ordering and delivery wording, a timeline check and a simulated checkout. Never infer customization from made-to-order production alone.
 
 For every full listing, decide whether the buyer needs to choose or provide anything beyond quantity. If the offer is fixed, say so briefly in seller notes and skip extra fields. For customization, variants, uncertain choices or an order form audit, read [Buyer inputs](references/buyer-inputs.md). Do this before writing the ordering instructions. Return a field-by-field plan with exact labels, options, required status, buyer-facing text, examples and a short checkout test. Separate suggested features from confirmed choices. A request for a personalization prompt alone needs only the relevant settings and paste-ready text.
 

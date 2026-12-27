@@ -8,7 +8,7 @@ from urllib.parse import parse_qs
 import requests
 
 from publisher.api import Client, Stop, callback, credentials
-from publisher.listings import create, preview, publish, review, questions
+from publisher.listings import create, preview, publish, review, questions, field_preview, add_fields
 
 
 class ShopTest(unittest.TestCase):
@@ -33,6 +33,10 @@ class ShopTest(unittest.TestCase):
                         should_auto_renew=False, price=dict(amount=450, divisor=100, currency_code="USD"))
         self.photos = [dict(listing_image_id=75, rank=1)]
         self.files = [dict(listing_file_id=68, filename="product.pdf")]
+        self.fields = []
+        self.drop_fee = False
+        self.profile = dict(shop_id=12, readiness_state_id=7, readiness_state="made_to_order",
+                            min_processing_days=3, max_processing_days=5)
         self.calls = []
         self.fail = ""
         self.status = 503
@@ -62,12 +66,24 @@ class ShopTest(unittest.TestCase):
             self.assertEqual(req.body, "state=active")
             if self.apply_activation:
                 self.row["state"] = "active"
+        if path.endswith("/personalization") and req.method == "POST":
+            self.fields = json.loads(req.body)["personalization_questions"]
+            self.row["is_personalizable"] = True
+            for i, item in enumerate(self.fields):
+                item["question_id"] = i + 1
+                for index, option in enumerate(item.get("options", []), 1):
+                    option.setdefault("option_id", index)
+                fee = item.pop("add_on_price", None)
+                if fee and not self.drop_fee:
+                    item["add_on_price"] = dict(amount=round(fee*100), divisor=100, currency_code="USD")
         payloads = {"users/me": {"shop_id":12, "user_id":2},
                     "shops/12": dict(shop_id=12, user_id=2, shop_name="Demo", currency_code="USD", is_vacation=False),
                     "shops/12/listings": self.row,
                     "shops/12/listings/20/images": self.photos[0] if self.photos else {},
-                    "shops/12/listings/20/files": self.files[0] if req.method=="POST" else {"results":self.files},
-                    "shops/12/listings/20/personalization": {"personalization_questions":[{}]},
+                    "shops/12/listings/20/files": self.files[0] if req.method=="POST" and self.files else {"results":self.files},
+                    "shops/12/listings/20/personalization": {"personalization_questions":self.fields},
+                    "listings/20/personalization": {"personalization_questions":self.fields},
+                    "shops/12/readiness-state-definitions/7": self.profile,
                     "listings/20": self.row, "listings/20/images":{"results":self.photos},
                     "shops/12/listings/20":self.row}
         response.status_code = 201 if req.method=="POST" else 200
@@ -240,3 +256,131 @@ class ShopTest(unittest.TestCase):
         with self.assertRaisesRegex(Stop,"mismatch"):
             review(self.client,20)
         self.assertFalse(self.writes())
+
+    def made_to_order(self):
+        self.plan["listing"]["when_made"] = "made_to_order"
+        self.row["when_made"] = "made_to_order"
+        self.plan["files"] = []
+        self.files = []
+        self.plan["personalization"] = [
+            dict(type="upload", label="Pet portrait photo", required=True, files=1),
+            dict(type="text", label="Pet name", required=False, limit=16, instructions="Leave blank to omit the name.")]
+
+    def test_made_to_order_no_instant_delivery(self):
+        self.made_to_order()
+        self.draft()
+        self.assertFalse(any(req.path_url.endswith("/files") for req in self.writes()))
+        status = review(self.client, 20)
+        self.assertEqual(status["fulfillment"], "digital_made_to_order")
+        self.assertFalse(status["blockers"])
+        self.assertEqual(status["personalization"]["personalization_questions"][0]["question_type"], "unlabeled_upload")
+        self.assertEqual(publish(self.client,20,status["publish_token"],True)["state"], "active")
+
+    def test_made_to_order_wrong_file(self):
+        self.made_to_order()
+        self.plan["files"] = ["product.pdf"]
+        with self.assertRaisesRegex(Stop,"after purchase"):
+            self.draft()
+        self.files = [dict(listing_file_id=68,filename="product.pdf")]
+        self.assertIsNone(review(self.client,20)["publish_token"])
+        self.assertFalse(self.writes())
+
+    def test_no_instant_personalization(self):
+        self.plan["personalization"] = [dict(type="text",label="Name",limit=20,required=True)]
+        with self.assertRaisesRegex(Stop,"seller-personalized"):
+            self.draft()
+        self.assertFalse(self.writes())
+
+    def test_paid_optional_text_and_change(self):
+        self.made_to_order()
+        self.plan["personalization"][1]["add_on_price"] = "4.25"
+        self.draft()
+        payload = json.loads(self.writes()[-1].body)
+        self.assertEqual(payload["personalization_questions"][1]["add_on_price"],4.25)
+        receipt = review(self.client,20)
+        self.fields[1]["add_on_price"]["amount"] = 625
+        with self.assertRaisesRegex(Stop,"changed"):
+            publish(self.client,20,receipt["publish_token"],True)
+        self.assertFalse(any(r.method == "PATCH" for r in self.calls))
+
+    def test_missing_fee_on_readback(self):
+        self.made_to_order()
+        self.drop_fee = True
+        self.plan["personalization"][1]["add_on_price"] = "3.00"
+        with self.assertRaisesRegex(Stop,"fee not confirmed"):
+            self.draft()
+
+    def test_incompatible_profile(self):
+        self.made_to_order()
+        self.plan["listing"].update(type="physical",readiness_state_id=7,shipping_profile_id=9)
+        self.row.update(listing_type="physical",readiness_state_id=7)
+        self.profile["readiness_state"] = "ready_to_ship"
+        with self.assertRaisesRegex(Stop,"processing profile"):
+            self.draft()
+        self.assertFalse(self.writes())
+        self.assertIsNone(review(self.client,20)["publish_token"])
+        self.profile["readiness_state"] = "made_to_order"
+        self.draft()
+        self.assertTrue(review(self.client,20)["publish_token"])
+
+    def test_required_field_cannot_charge_extra(self):
+        self.made_to_order()
+        self.plan["personalization"][1].update(required=True,add_on_price="5.00")
+        with self.assertRaisesRegex(Stop,"optional text"):
+            self.draft()
+        self.assertFalse(self.writes())
+
+    def setup_fields(self):
+        self.row.update(listing_type="physical",is_personalizable=False)
+        self.path.write_text(json.dumps({"personalization":[
+            {"type":"text","label":"Name on front","limit":12,"required":True},
+            {"type":"list","label":"Lettering style","options":["Block","Script"],"required":True}]}))
+
+    def test_buyer_controls_enable_without_activation(self):
+        self.setup_fields()
+        previewed = field_preview(self.client,20,self.path)
+        self.assertFalse(self.writes())
+        result = add_fields(self.client,20,self.path,previewed["fields_token"])
+        self.assertTrue(result["personalization_enabled"])
+        self.assertEqual(self.row["state"],"draft")
+        self.assertEqual([f["question_type"] for f in self.fields],["text_input","dropdown"])
+        self.assertEqual(len(self.writes()),1)
+        self.assertIn("/personalization?",self.writes()[0].url)
+        with self.assertRaisesRegex(Stop,"Duplicate"):
+            field_preview(self.client,20,self.path)
+
+    def test_active_guard_and_preservation(self):
+        self.setup_fields()
+        self.row.update(state="active",is_personalizable=True)
+        self.fields=[dict(question_type="text_input",question_id=11,question_text="Note",required=False,
+                          max_allowed_characters=15,add_on_price=dict(amount=250,divisor=100,currency_code="USD")),
+                     dict(question_type="dropdown",question_id=12,question_text="Layout",required=True,
+                          options=[dict(option_id=5,label="Top"),dict(option_id=6,label="Bottom")])]
+        stamp=field_preview(self.client,20,self.path)["fields_token"]
+        with self.assertRaisesRegex(Stop,"allow-active"):
+            add_fields(self.client,20,self.path,stamp)
+        self.assertFalse(self.writes())
+        add_fields(self.client,20,self.path,stamp,True)
+        sent=json.loads(self.writes()[0].body)["personalization_questions"]
+        self.assertEqual(len(sent),4)
+        self.assertEqual(sent[0]["add_on_price"],2.5)
+        self.assertEqual(sent[0]["question_id"],11)
+        self.assertEqual(sent[1]["options"][1]["option_id"],6)
+
+    def test_stale_form_guard(self):
+        self.setup_fields()
+        stamp=field_preview(self.client,20,self.path)["fields_token"]
+        self.row.update(is_personalizable=True)
+        self.fields=[dict(question_type="text_input",question_id=3,question_text="Message",required=True,
+                          max_allowed_characters=30)]
+        with self.assertRaisesRegex(Stop,"changed"):
+            add_fields(self.client,20,self.path,stamp)
+        self.assertFalse(self.writes())
+
+    def test_compare_personalization_to_original_plan(self):
+        self.made_to_order()
+        self.draft()
+        self.assertTrue(review(self.client,20,self.path)["publish_token"])
+        self.fields[0]["required"] = False
+        with self.assertRaisesRegex(Stop,"different personalization"):
+            review(self.client,20,self.path)

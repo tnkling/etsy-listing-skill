@@ -34,7 +34,7 @@ Suppose a stocked luggage tag comes in navy and tan, with a required name up to 
 | --- | --- | --- |
 | Variation | Tag color | Navy, Tan. Track inventory by color. |
 | List of options | Lettering style | Required. Block, Script. Use these labels on the sample photo. |
-| Text box | Name on front | Required, 12 characters. “Enter one name exactly as it should appear on the front, including capitals. Up to 12 characters including spaces. Example: Mia Rose.” |
+| Text box | Name on front | Required, 12 characters. “Enter one name exactly as it should appear on the front. Up to 12 characters including spaces. Example: Mia Rose.” |
 
 Buyer copy — “Choose a tag color and lettering style, then type the name for the front. Check the spelling before adding the tag to your cart.”
 
@@ -52,5 +52,7 @@ The checker accepts configuration only, never buyer records. Count variations se
   {"type":"text","label":"Name on front","required":true,"limit":12,"example":"Mia Rose"}
 ]}}
 ```
+
+For an offer with custom work, include `fulfillment` inside `order_form` using `instant_download`, `digital_made_to_order`, `physical_made_to_order` or `physical_stock`. Use `currency` for the shop currency. Include the final `instructions` on text or upload fields. The checker applies the publisher's limits of 45 characters per field title, 120 per prompt and 20 per dropdown option. Put dropdown instructions in the description. For a known optional text fee, use `"add_on_price":"4.50"` in shop currency. The older `addon` boolean is for checking a proposal only.
 
 For an upload field use `{"type":"upload","label":"Pet photo","required":true,"files":1}`. The optional `labels` array identifies distinct uploads. If Python is unavailable, review these constraints manually.

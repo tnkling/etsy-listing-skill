@@ -5,7 +5,7 @@ from pathlib import Path
 import sys
 
 from .api import Client, NOTICE, SERVICE, Stop, login, vault
-from .listings import categories, create, listing, preview, publish, review
+from .listings import field_preview, add_fields, categories, create, listing, preview, publish, review
 
 
 def main():
@@ -25,6 +25,15 @@ def main():
             cmd.add_argument("--confirm", required=True)
         if name == "publish":
             cmd.add_argument("--accept-fee", action="store_true", required=True)
+        if name == "review":
+            cmd.add_argument("--plan", type=Path, help="Compare saved personalization to a full listing plan")
+    for name in ("preview-fields", "add-fields"):
+        cmd = commands.add_parser(name)
+        cmd.add_argument("listing_id", type=int)
+        cmd.add_argument("fields", type=Path)
+        if name == "add-fields":
+            cmd.add_argument("--confirm", required=True)
+            cmd.add_argument("--allow-active", action="store_true")
     args = parser.parse_args()
     op = args.action
     if op == "preview":
@@ -54,7 +63,11 @@ def main():
         row = listing(client, args.listing_id)
         return {k: row.get(k) for k in ("shop_id", "listing_id", "title", "state", "url")}
     if op == "review":
-        return review(client, args.listing_id)
+        return review(client, args.listing_id, args.plan)
+    if op == "preview-fields":
+        return field_preview(client, args.listing_id, args.fields)
+    if op == "add-fields":
+        return add_fields(client, args.listing_id, args.fields, args.confirm, args.allow_active)
     return publish(client, args.listing_id, args.confirm, args.accept_fee)
 
 

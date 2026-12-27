@@ -56,3 +56,19 @@ class FormReview(unittest.TestCase):
         for field in [dict(self.choice, required="false"), dict(self.text, options=["A"]), None]:
             with self.assertRaises(ValueError):
                 review(field)
+
+    def test_modes(self):
+        self.assertTrue(review(self.text,fulfillment="instant_download")["errors"])
+        self.assertFalse(review(self.upload,fulfillment="digital_made_to_order")["errors"])
+        self.assertTrue(review(fulfillment="digital_made_to_order",variations=["Color"])["errors"])
+        self.assertTrue(review(fulfillment="physical_stock",digital=True)["errors"])
+
+    def test_paid_text(self):
+        for amount in ["0","500.01","-1","0.19","NaN",""]:
+            self.assertTrue(review(dict(self.text,required=False,add_on_price=amount),currency="USD")["errors"])
+        self.assertFalse(review(dict(self.text,required=False,add_on_price="4.50"),currency="USD")["errors"])
+
+    def test_copy_limits(self):
+        for field in [dict(self.text,instructions="x"*121),dict(self.choice,options=["a"*21, "B"]),
+                      dict(self.upload,files=3,labels=["Front","Back"]),dict(self.choice,instructions="Choose one")]:
+            self.assertTrue(review(field)["errors"])

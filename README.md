@@ -18,7 +18,24 @@ The term 'Etsy' is a trademark of Etsy, Inc. This Application uses Etsy's API, b
 
 For live operations use the Git checkout or extract the publisher ZIP into a trusted directory. You need a registered, authorized Etsy app for your shop, OAuth consent, Python 3.10+ and network access. The Claude and Gemini skill ZIPs contain the writing workflow, offline checker and instructions. They do not embed the network client or connect an account. Each seller supplies their own app credentials locally. Never paste keys into chat.
 
-Try “Prepare my listing plan and preview the buyer files without changing my shop.” Then “Create this as a private Etsy draft only.” Once satisfied, request a review before authorizing publication. Publishing incurs [Etsy fees](https://help.etsy.com/hc/en-us/articles/360035902374-Etsy-Fee-Basics). Complete complex variations, paid add-ons and unsupported settings in Shop Manager.
+Try “Prepare my listing plan and preview the buyer files without changing my shop.” Then “Create this as a private Etsy draft only.” Once satisfied, request a review before authorizing publication. Publishing incurs [Etsy fees](https://help.etsy.com/hc/en-us/articles/360035902374-Etsy-Fee-Basics). Complete complex inventory variations and unsupported settings in Shop Manager.
+
+## Let buyers customize a listing
+
+Ask “Add a required name box (12 characters) and a Block or Script dropdown to my draft. Show me the form before saving.” The publisher sends actual Etsy Custom options and reads them back. It can also add a buyer photo upload or charge for optional text.
+
+For an [existing listing](references/publishing.md#add-buyer-fields-to-an-existing-listing), preview the full form before appending questions. The client preserves existing fields and prices. A live change requires explicit authorization. You can also use the seller instructions to enter the same choices in Shop Manager.
+
+## Custom and made-to-order listings
+
+The skill distinguishes a buyer-editable download from a file the seller creates after purchase. It also handles physical production with or without personalization. For one-buyer commissions it checks whether a private custom order is appropriate.
+
+- Get field labels, required and optional settings, copyable buyer prompts, example entries and a checkout walkthrough.
+- Plan the proof and revision steps, processing window, production partner handoff and final delivery.
+- Check a physical processing profile before creating a made-to-order draft. Keep instant files off a made-to-order digital listing.
+- Configure optional paid text fields and check that Etsy returned the intended choices and fees.
+
+[See worked examples for a digital portrait, engraved tag and handmade bowl](references/made-to-order.md).
 
 ## Example
 

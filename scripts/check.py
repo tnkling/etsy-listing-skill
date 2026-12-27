@@ -1,5 +1,7 @@
 """Check a partial Etsy draft supplied as JSON on standard input."""
 import json
+import re
+from decimal import Decimal
 import sys
 import unicodedata
 
@@ -24,7 +26,7 @@ def review_form(form, errors, advice):
         else:
             return value
 
-    if not isinstance(form, dict) or not form or set(form) - {"digital", "variations", "fields"}:
+    if not isinstance(form, dict) or not form or set(form) - {"digital", "variations", "fields", "fulfillment", "currency"}:
         raise ValueError("Expected order_form with digital, variations or fields")
     if "digital" in form and type(form["digital"]) is not bool:
         raise ValueError("digital must be true or false")
@@ -32,7 +34,20 @@ def review_form(form, errors, advice):
     fields = form.get("fields", [])
     if not isinstance(fields, list):
         raise ValueError("fields must be an array")
-    if form.get("digital") and variations:
+    mode = form.get("fulfillment")
+    if mode is not None:
+        if mode not in ("instant_download", "digital_made_to_order", "physical_made_to_order", "physical_stock"):
+            raise ValueError("Unknown fulfillment mode")
+        is_digital = mode in ("instant_download", "digital_made_to_order")
+        if "digital" in form and is_digital != form["digital"]:
+            errors.append("Delivery type conflicts with fulfillment mode")
+        if mode == "instant_download" and fields:
+            errors.append("Use made-to-order for seller customization. Self-edit templates need no seller input.")
+        if mode == "digital_made_to_order" and not fields:
+            advice.append("Confirm how the seller receives the custom brief before production")
+    else:
+        is_digital = form.get("digital")
+    if is_digital and variations:
         errors.append("Digital listings cannot use variations")
     if len(variations) > 3:
         errors.append("More than three variations")
@@ -45,16 +60,35 @@ def review_form(form, errors, advice):
         if not isinstance(field, dict) or field.get("type") not in ("list", "text", "upload"):
             raise ValueError("Expected a text, list or upload field")
         kind = field["type"]
-        if set(field) - {"type", "label", "required", "addon"} - extra[kind]:
+        if set(field) - {"type", "label", "required", "addon", "instructions", "add_on_price"} - extra[kind]:
             raise ValueError(f"Unexpected setting for {kind} field")
         label = field.get("label")
         labels.extend(names([label], "field labels"))
+        instructions = field.get("instructions", "")
+        if not isinstance(instructions, str):
+            raise ValueError("Expected text instructions")
+        if kind == "list" and instructions:
+            errors.append(f"Put guidance for {label} in the description, not in dropdown instructions")
+        for text, cap in ((label, 45), (instructions, 120)):
+            if text and (len(text) > cap or not text[0].isalnum()):
+                errors.append(f"Check {label} field title or instructions (45 / 120 characters, alphanumeric start)")
+            if len(re.findall(r"(?<!\w)[A-Z]{3,}", text)) > 1:
+                advice.append(f"Check uppercase words in {label} before API submission")
+        if "add_on_price" in field:
+            price = field["add_on_price"]
+            if (not isinstance(price, str) or not re.fullmatch(r"[0-9]{1,9}(?:\.[0-9]{1,3})?", price)
+                    or Decimal(price) <= 0):
+                errors.append("Use a positive decimal string for add_on_price")
+            elif form.get("currency") == "USD" and not Decimal("0.20") <= Decimal(price) <= 500:
+                errors.append("USD add-on price must be between 0.20 and 500")
+            if field.get("addon") is False:
+                errors.append("An add-on price conflicts with addon=false")
         for key in ("required", "addon"):
             if key in field and type(field[key]) is not bool:
                 raise ValueError(f"{key} must be true or false")
         if "required" not in field:
             advice.append(f"Confirm whether {label} is required")
-        if field.get("addon") and (kind != "text" or field.get("required") is not False):
+        if (field.get("addon") or "add_on_price" in field) and (kind != "text" or field.get("required") is not False):
             errors.append("Add-on pricing needs an optional text field")
         if kind == "text":
             limit = bound(field, "limit", 1024)
@@ -65,6 +99,8 @@ def review_form(form, errors, advice):
                     errors.append(f"Example for {label} exceeds its character limit")
         elif kind == "list":
             options = names(field.get("options", []), "options for " + label)
+            if any(len(v) > 20 for v in field.get("options", [])):
+                errors.append(f"{label} dropdown labels cannot exceed 20 characters")
             if len(options) > 30:
                 errors.append(f"{label} exceeds 30 choices")
             elif len(set(options)) < 2:
@@ -75,6 +111,10 @@ def review_form(form, errors, advice):
             slots = names(field.get("labels", []), "upload labels")
             if count and len(slots) > count:
                 errors.append("More upload labels than files allowed")
+            if slots and (len(slots) < 2 or (count and len(slots) != count)):
+                errors.append("Use no labels for a single file or match one label per file for multiple uploads")
+            if any(len(v) > 45 for v in field.get("labels", [])):
+                errors.append("Upload labels cannot exceed 45 characters")
             if field.get("required") and len(slots) > 1:
                 advice.append("Each required upload label needs a file")
     if uploads > 1:

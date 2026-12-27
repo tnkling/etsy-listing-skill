@@ -8,10 +8,11 @@ import re
 
 from scripts.check import check
 from .api import need, Stop
+from .custom import delivery, processing, verify_questions, preserve
 
 CORE = set("title description price quantity taxonomy_id type who_made when_made is_supply should_auto_renew".split())
 PHYSICAL = set("shipping_profile_id readiness_state_id return_policy_id item_weight item_length item_width item_height item_weight_unit item_dimensions_unit".split())
-OPTIONAL = set("tags materials production_partner_ids shop_section_id is_taxable".split())
+OPTIONAL = set("tags materials production_partner_ids shop_section_id is_taxable is_customizable".split())
 DIGITAL = set("bmp doc gif jpeg jpg mobi mov mp3 mpeg pdf png psp rtf stl txt zip epub ibook".split())
 
 
@@ -29,9 +30,13 @@ def unique(pairs):
     return obj
 
 
-def questions(items):
+def questions(items, currency=None):
     need(isinstance(items, list), "personalization must be an array")
-    fields, result = [], []
+    report = check({"order_form": {"fields": items, "currency": currency}})
+    need(not report["errors"], str(report["errors"]))
+    for warning in report["advice"]:
+        need(not warning.startswith(("Check repeated", "Check uppercase", "Confirm there is")), warning)
+    result = []
     for item in items:
         kind, label, required = item["type"], item["label"], item["required"]
         need(isinstance(label, str) and 1 <= len(label) <= 45 and label[0].isalnum()
@@ -44,6 +49,8 @@ def questions(items):
             q["instructions"] = instructions
         if kind == "text":
             q.update(question_type="text_input", max_allowed_characters=item["limit"])
+            if "add_on_price" in item:
+                q["add_on_price"] = float(item["add_on_price"])
         elif kind == "list":
             need(not instructions and item["options"], "Dropdowns require options and no instructions.")
             q.update(question_type="dropdown", options=[{"label": v} for v in item["options"]])
@@ -57,11 +64,8 @@ def questions(items):
         labels = [opt["label"] for opt in q.get("options", [])]
         need(len(set(labels)) == len(labels) and all(len(v) <= (20 if kind == "list" else 45)
                                                     for v in labels), "Check option lengths and uniqueness.")
-        fields.append({k: v for k, v in item.items() if k != "instructions"})
-        need("addon" not in item and "example" not in item, "Add-ons and examples are not API settings here.")
+        need("addon" not in item and "example" not in item, "Use add_on_price for optional text. Keep addon flags and examples out of API settings.")
         result.append(q)
-    report = check({"order_form": {"fields": fields}})
-    need(not report["errors"], str(report["errors"]))
     return result
 
 
@@ -78,7 +82,7 @@ def preview(path):
          and float(row["price"]) > 0, "Use a positive decimal price string in shop currency units.")
     for k in ["title", "description", "when_made"]:
         need(isinstance(row[k], str) and row[k].strip(), f"Missing {k}")
-    for k in set(row) & {"is_supply", "should_auto_renew", "is_taxable"}:
+    for k in set(row) & {"is_supply", "should_auto_renew", "is_taxable", "is_customizable"}:
         need(type(row[k]) is bool, f"Expected true or false for {k}")
     for k in set(row) & {"quantity", "taxonomy_id", "shipping_profile_id", "readiness_state_id",
                          "shop_section_id", "return_policy_id"}:
@@ -96,7 +100,12 @@ def preview(path):
              "Physical drafts need shipping and readiness profiles and no download files.")
     else:
         need(not PHYSICAL.intersection(row) and len(files) <= 5, "Check digital files or remove physical fields.")
-    questions(plan.get("personalization", []))
+    mode = delivery(row["type"], row["when_made"])
+    need(mode != "digital_made_to_order" or not files,
+         "Made-to-order digital products are delivered after purchase. Remove listing download files.")
+    need(mode != "instant_download" or not plan.get("personalization"),
+         "Use made_to_order for seller-personalized digital work. Self-edit templates need no custom fields.")
+    questions(plan.get("personalization", []), plan["currency"])
     assets, alt, seen = [], [], set()
     for kind, records in (("images", images), ("files", files)):
         for rank, entry in enumerate(records, 1):
@@ -126,7 +135,11 @@ def preview(path):
     report = check({"title": row["title"], "tags": row.get("tags", []), "alt_text": alt})
     need(not report["errors"], str(report["errors"]))
     snapshot = {"plan": plan, "assets": assets}
-    return {**snapshot, "advice": report["advice"], "draft_token": token(snapshot)}
+    if mode == "digital_made_to_order":
+        report["advice"].append("Confirm custom brief, proof terms, completion time and post-purchase file delivery.")
+    if mode == "physical_made_to_order":
+        report["advice"].append("Verify that the processing window covers all production steps before shipping.")
+    return {**snapshot, "fulfillment": mode, "advice": report["advice"], "draft_token": token(snapshot)}
 
 
 def form(row):
@@ -143,6 +156,10 @@ def create(client, path, confirmation):
     need(confirmation == data["draft_token"], "Plan or asset changed. Preview again.")
     need(plan["shop_id"] == client.id and plan["currency"] == client.shop["currency_code"],
          "Shop or currency mismatch.")
+    if data["fulfillment"] == "physical_made_to_order":
+        profile = processing(client, plan["listing"]["readiness_state_id"])
+        need(profile.get("readiness_state") == "made_to_order",
+             "Choose a made-to-order processing profile instead of a ready-to-ship profile.")
     journal = path.with_name(path.name + ".receipt.jsonl")
     try:
         handle = os.fdopen(os.open(journal, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600), "w")
@@ -159,6 +176,10 @@ def create(client, path, confirmation):
         need(positive(lid) and draft.get("shop_id") == client.id and draft.get("state") == "draft",
              "Unexpected create result. Inspect Etsy before any further changes.")
         record(stage="draft", listing_id=lid)
+        if plan["listing"]["when_made"] == "made_to_order":
+            need(draft.get("listing_type") == plan["listing"]["type"] and
+                 draft.get("when_made") == "made_to_order",
+                 "Made-to-order delivery unconfirmed. Check the draft ID in the receipt.")
         base += f"/{lid}"
         for asset in data["assets"]:
             source = path.parent / asset["path"]
@@ -181,10 +202,8 @@ def create(client, path, confirmation):
             record(stage="uploaded", kind=kind, rank=rank, asset_id=asset_id)
         if plan.get("personalization"):
             record(stage="personalization")
-            result = client.call("POST", base + "/personalization?supports_multiple_personalization_questions=true",
-                                 json={"personalization_questions": questions(plan["personalization"])})
-            need(len(result.get("personalization_questions", [])) == len(plan["personalization"]),
-                 "Verify the draft's personalization settings.")
+            sent = questions(plan["personalization"], plan["currency"])
+            save_fields(client, lid, sent)
         record(stage="complete", listing_id=lid)
     return {"shop": client.shop, "listing_id": lid, "state": "draft", "receipt": journal.name,
             "next": "Review this draft and all uploaded assets in Shop Manager."}
@@ -197,7 +216,52 @@ def listing(client, lid):
     return row
 
 
-def review(client, lid):
+def save_fields(client, lid, sent):
+    target = client.path + f"/listings/{lid}/personalization?supports_multiple_personalization_questions=true"
+    result = client.call("POST", target, json={"personalization_questions": sent})
+    verify_questions(sent, result, client.shop["currency_code"])
+    need(listing(client, lid).get("is_personalizable") is True,
+         "Personalization not confirmed. Inspect the listing. Do not retry blindly.")
+    saved = client.call("GET", f"/listings/{lid}/personalization")
+    verify_questions(sent, saved, client.shop["currency_code"])
+    return saved
+
+
+def field_preview(client, lid, path):
+    row = listing(client, lid)
+    need(row.get("state") in ("draft", "active") and not row.get("is_private"),
+         "Choose a regular draft or active listing.")
+    need(row["listing_type"] == "physical" or (row["listing_type"] == "download" and
+         row.get("when_made") == "made_to_order"), "Check the listing delivery type before adding fields.")
+    need(type(row.get("is_personalizable")) is bool, "Etsy did not confirm personalization status.")
+    existing = []
+    if row["is_personalizable"]:
+        existing = client.call("GET", f"/listings/{lid}/personalization")["personalization_questions"]
+        need(existing, "Cannot read existing fields. Do not replace them.")
+    config = json.loads(path.read_text(encoding="utf8"), object_pairs_hook=unique)
+    need(set(config) == {"personalization"} and config["personalization"],
+         "Use a fields-only JSON file with a nonempty personalization array.")
+    currency = client.shop["currency_code"]
+    combined = preserve(existing, currency) + questions(config["personalization"], currency)
+    names = {" ".join(q["question_text"].casefold().split()) for q in combined}
+    need(len(names) == len(combined), "Duplicate field label. Inspect the existing form.")
+    need(len(combined) <= 5 and sum(q["question_type"].endswith("_upload") for q in combined) <= 1,
+         "The combined form exceeds five questions or one upload field.")
+    snapshot = {"shop": client.shop, "listing_id": lid, "title": row["title"], "state": row["state"],
+                "last_modified": row.get("last_modified_timestamp"), "existing_count": len(existing),
+                "combined_questions": combined}
+    return {**snapshot, "fields_token": token(snapshot)}
+
+
+def add_fields(client, lid, path, confirmation, allow_active=False):
+    data = field_preview(client, lid, path)
+    need(data["fields_token"] == confirmation, "Fields or listing changed. Preview again.")
+    need(data["state"] != "active" or allow_active, "Live changes require --allow-active.")
+    saved = save_fields(client, lid, data["combined_questions"])
+    return {"listing_id": lid, "personalization_enabled": True, "verified_fields": saved}
+
+
+def review(client, lid, plan_path=None):
     row = listing(client, lid)
     need(row["state"] == "draft", "Only drafts may be published. Current state: " + row["state"])
     images = client.call("GET", f"/listings/{lid}/images")["results"]
@@ -209,6 +273,12 @@ def review(client, lid):
                            for img in images]}
     if row.get("is_personalizable"):
         snapshot["personalization"] = client.call("GET", f"/listings/{lid}/personalization")
+    if plan_path:
+        original = json.loads(plan_path.read_text(encoding="utf8"), object_pairs_hook=unique)
+        need(original["shop_id"] == client.id and original["currency"] == client.shop["currency_code"],
+             "Original shop or currency does not match.")
+        expected = questions(original.get("personalization", []), original["currency"])
+        verify_questions(expected, snapshot.get("personalization", {}), original["currency"])
     if row.get("has_variations"):
         snapshot["inventory"] = client.call("GET", f"/listings/{lid}/inventory")
     if row["listing_type"] == "download":
@@ -216,8 +286,25 @@ def review(client, lid):
     blockers = []
     if not images:
         blockers.append("Add a listing photo.")
-    if row["listing_type"] == "download" and not snapshot["files"]:
-        blockers.append("Attach the instant download files. Use Shop Manager for made-to-order digital.")
+    mode = delivery(row["listing_type"], row.get("when_made"))
+    snapshot["fulfillment"] = mode
+    if mode == "instant_download" and not snapshot.get("files"):
+        blockers.append("Attach instant download files or verify made-to-order status in Shop Manager.")
+    if mode == "instant_download" and row.get("is_personalizable"):
+        blockers.append("Check instant delivery against seller personalization before publishing.")
+    if mode == "digital_made_to_order" and snapshot.get("files") != []:
+        blockers.append("Made-to-order digital listings must not deliver an instant file.")
+    if row["listing_type"] == "download" and row.get("has_variations"):
+        blockers.append("Digital items cannot use inventory variations.")
+    if row.get("is_personalizable") and not snapshot["personalization"].get("personalization_questions"):
+        blockers.append("Etsy did not return the personalization questions. Inspect checkout.")
+    if row["listing_type"] == "physical" and row.get("readiness_state_id"):
+        profile = processing(client, row["readiness_state_id"])
+        snapshot["processing_profile"] = profile
+        if mode == "physical_made_to_order" and profile.get("readiness_state") != "made_to_order":
+            blockers.append("Made-to-order production conflicts with the selected processing profile.")
+    elif mode == "physical_made_to_order":
+        snapshot["processing_notice"] = "Draft API omitted the profile. Confirm processing times in Shop Manager."
     if row["listing_type"] not in ("physical", "download") or row.get("is_private"):
         blockers.append("Unsupported listing type or private order.")
     money = row["price"]
