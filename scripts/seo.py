@@ -11,8 +11,10 @@ import unicodedata
 
 if __package__:
     from .check import check
+    from . import keywords
 else:
     from check import check
+    import keywords
 
 
 def words(text):
@@ -135,9 +137,9 @@ def audit(data):
 
 def shortlist(data):
     """Diversify already-vetted phrases. The caller supplies evidence and buyer intent."""
-    priority = ("orders", "visits", "insights", "observed", "inferred")
-    if not isinstance(data, dict) or set(data) - {"language","candidates","categories","attributes","avoid"}:
-        raise ValueError("Expected a candidate pool with optional language, categories, attributes and avoid")
+    priority = ("orders", "visits", "insights", "erank", "observed", "inferred")
+    if not isinstance(data, dict) or set(data) - {"language","candidates","categories","attributes","avoid","reports"}:
+        raise ValueError("Expected a candidate pool with optional language, categories, attributes, avoid and reports")
     pool = data.get("candidates")
     lang = data.get("language", "")
     if not isinstance(pool, list) or not pool or not isinstance(lang, str):
@@ -146,6 +148,8 @@ def shortlist(data):
     avoid = [words(v) for v in strings(data,"avoid")]
     if any(not phrase for phrase in avoid):
         raise ValueError("Use words for excluded phrases")
+    metrics = keywords.index_reports(data.get("reports", []))
+    matched = set()
     eligible, held = [], []
     for candidate in pool:
         if not isinstance(candidate, dict) or set(candidate) != {"tag", "intent", "basis"}:
@@ -153,8 +157,20 @@ def shortlist(data):
         tag, intent, basis = (candidate[key] for key in ("tag", "intent", "basis"))
         if not all(isinstance(v, str) and v.strip() for v in (tag, intent)) or basis not in priority:
             raise ValueError("Invalid tag, intent or evidence basis")
+        if (metrics and basis == "insights") or basis == "erank":
+            raise ValueError("Supply the underlying candidate basis and attach keyword data via reports")
         tag = " ".join(tag.split()).replace("’", "'").replace("‘", "'")
         row = {"tag":tag, "intent":" ".join(intent.split()).casefold(), "basis":basis}
+        phrase = keywords.key(tag)
+        if phrase in metrics:
+            matched.add(phrase)
+            row["evidence"] = metrics[phrase]
+        for source, label in (("etsy", "insights"), ("erank", "erank")):
+            observation = row.get("evidence", {}).get(source)
+            if observation and (keywords.number(observation["searches"]) or 0) > 0:
+                if priority.index(label) < priority.index(row["basis"]):
+                    row["basis"] = label
+                break
         errors = check({"tags":[tag]})["errors"]
         if errors or not words(tag):
             held.append({**row, "reason":"invalid tag or over 20 characters"})
@@ -164,10 +180,13 @@ def shortlist(data):
             held.append({**row, "reason":"selected category or attribute already supplies this phrase"})
         else:
             eligible.append(row)
-    # Stable sort preserves the seller's product-fit ordering inside each evidence group.
+    # Order within a source only. Never blend Etsy counts and eRank averages.
     def preference(row):
         single = lang.lower().split("-")[0] == "en" and len(words(row["tag"])) == 1
-        return (priority.index(row["basis"]), single)
+        source = {"insights":"etsy", "erank":"erank"}.get(row["basis"])
+        observation = row.get("evidence", {}).get(source, {})
+        searches = keywords.number(observation.get("searches"))
+        return (priority.index(row["basis"]), single, -(searches or 0))
     eligible.sort(key=preference)
     seen, used, selected, reserves = set(), set(), [], []
     for row in eligible:
@@ -183,8 +202,12 @@ def shortlist(data):
             selected.append(row)
             used.add(row["intent"])
     ranked = selected + reserves
-    return {"proposed":[r["tag"] for r in ranked[:13]], "selected":ranked[:13],
-            "alternates":ranked[13:], "held":held}
+    result = {"proposed":[r["tag"] for r in ranked[:13]], "selected":ranked[:13],
+              "alternates":ranked[13:], "held":held}
+    if metrics:
+        result["unmatched_queries"] = [row for phrase, group in metrics.items()
+                                       if phrase not in matched for row in group.values()]
+    return result
 
 
 def csv_audits(path, language):
@@ -210,14 +233,24 @@ if __name__ == "__main__":
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--select", action="store_true", help="Shortlist vetted candidates supplied as JSON")
     mode.add_argument("--csv", type=Path, help="Read a seller-provided listing export")
+    parser.add_argument("--report", action="append", type=Path, default=[],
+                        help="Add a keywords.py report to --select (once per provider)")
     parser.add_argument("--language", default="", help="CSV language, e.g. en-US")
     args = parser.parse_args()
     try:
+        if args.report and not args.select:
+            raise ValueError("--report requires --select")
         if args.csv:
             report = csv_audits(args.csv, args.language)
         else:
             task = shortlist if args.select else audit
-            report = task(json.load(sys.stdin))
+            data = json.load(sys.stdin)
+            if args.report:
+                if not isinstance(data, dict) or "reports" in data:
+                    raise ValueError("Use either --report files or inline reports")
+                data["reports"] = [json.loads(path.read_text(encoding="utf-8-sig"))
+                                   for path in args.report]
+            report = task(data)
         print(json.dumps(report, ensure_ascii=False, indent=2))
     except (ValueError, OSError, csv.Error) as exc:
         sys.exit(str(exc))

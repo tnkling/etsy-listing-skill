@@ -24,7 +24,9 @@ python3 scripts/seo.py --select <<'JSON'
 JSON
 ```
 
-The selector holds invalid, excluded and redundant terms. It prioritizes exact phrases attributed to shop orders, then visits, Etsy Insights observations, public wording and inferred phrases. Single-word English tags with only public or inferred support go to reserves first. These labels are seller or assistant inputs, never measured by the program. A phrase seen in Insights with weak demand should be weighed accordingly before selection. Among eligible phrases it considers additional intents before second choices in an already covered group, preserving order-backed terms first. It returns up to 13 suggestions plus alternates and held terms. Check that each selected phrase beats its best alternate. Override the heuristic when the evidence warrants it. Do not blindly publish a generated list.
+For [Marketplace Insights and eRank](keyword-data.md), attach inline reports or add one `--report` file per source. Supply the underlying basis (orders, visits, observed or inferred) and let the selector attach the actual metrics. Within each provider and phrase type, higher positive searches come first. Use the original fit order for ties.
+
+The selector holds invalid, excluded and redundant terms. It prioritizes exact phrases attributed to shop orders, then visits, Etsy Insights observations, eRank estimates, public wording and inferred phrases. Single-word English tags with only public or inferred support go to reserves first. Without reports, the inputs supply all evidence labels. Use the legacy insights label only for an actual verified Etsy observation. A phrase seen in Insights with weak demand should be weighed accordingly before selection. Among eligible phrases it considers additional intents before second choices in an already covered group, preserving order-backed terms first. It returns up to 13 suggestions plus alternates and held terms. Check that each selected phrase beats its best alternate. Override the heuristic when the evidence warrants it. Do not blindly publish a generated list.
 
 ## Compare current and proposed copy
 

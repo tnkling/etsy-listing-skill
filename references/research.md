@@ -5,7 +5,7 @@ Use research to decide what to say, show or test. Match the market, language, pr
 ## Prioritize evidence by question
 
 - **What can we promise?** Seller facts and Etsy rules govern. Competitor behavior cannot establish permission or product truth.
-- **What do buyers type?** Prefer the shop's relevant search terms and Etsy Marketplace Insights for the target market where available. Record the date range, query and actual metric. Keep search counts, competing listings and orders distinct. If data is unavailable, label phrases as candidates. Do not invent volume, competition scores or sales.
+- **What do buyers type?** Prefer the shop's relevant search terms and Etsy Marketplace Insights for the target market where available. Record the date range, query and actual metric. Use the [keyword data workflow](keyword-data.md) to fill gaps with authorized live eRank estimates or seller reports. Keep search counts, competing listings and orders distinct. If data is unavailable, label phrases as candidates. Do not invent volume, competition scores or sales.
 - **What stops a buyer?** Look for recurring questions, returns and review themes. Avoid personal details. Compare these with what the listing actually answers. A single complaint is a clue, not a trend.
 
 For SEO work label each new phrase using [search and tag selection](seo.md). Keep measured phrases distinct from rewritten versions. Use only seller-supplied or permitted data. The listing publisher is for seller operations and must not be used to harvest competitor data or perform analytics.
