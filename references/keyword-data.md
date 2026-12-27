@@ -1,28 +1,48 @@
-# Use real Etsy keyword data
+# Keyword research with or without accounts
 
-Use this workflow for listing SEO, titles, tag refreshes and keyword comparisons. It works with either source alone. A chat host can run the research through connected tools, even without Python. The bundled scripts process local data only.
+For full listings, SEO refreshes, tag optimization and keyword research, choose phrases yourself. Deliver the requested work without requiring a login, screenshot, export, search count or Python. Connected tools run in the assistant. Bundled scripts work locally.
 
-## Research without uploads
+## Choose the route
 
-For ordinary SEO work, choose the phrases yourself. Reuse relevant permitted evidence, then run connected eRank tools within the seller's budget. Do not pause for screenshots, exports or an Etsy login. If the seller wants **only** Marketplace Insights and access is unavailable, explain the limitation and offer a short list of exact queries for their own review. Do not silently substitute another source.
+1. Establish the offer, language, delivery format and target country. Use a known buyer market. If unspecified for eRank, use Etsy US (`usa`) and disclose it. Send only public buyer phrases and country to research services. Never transmit customer details, private designs, order records, shop exports or credentials.
+2. Reuse relevant, dated, permitted evidence in the current context. Check exact wording, product fit, period and market. Preserve phrases with proven shop orders or visits. For a refresh, identify a specific gap before using another search. Share research across similar variants.
+3. Respect explicit source and privacy choices first. Offline, supplied-data-only, formatting and mechanical checks use no live tools. For “skip eRank” use other permitted sources. If the seller requires a single unavailable source, explain the gap, offer the exact phrases to check and do not silently substitute another provider.
+4. If eRank is connected and a new lookup would inform a decision, apply the defaults below automatically. Otherwise use the no-account workflow immediately. No background runs, purchases, plan changes or shop switching.
 
-For a single authorized search, choose related keywords for discovery, a single lookup for a specific term or a bulk lookup for a comparison. Reuse the response across relevant variants. If a service is unavailable or the budget runs out, finish with available evidence, label unmeasured suggestions and identify the most useful next check. Report which provider you used and the number of lookups. No background runs.
+## Automatic eRank allowance
 
-## Decide what to look up
+The seller does not need to give a number or separately approve routine searches. Count new keyword searches across the whole request, including related terms and competitor lookups. A batch of listings shares the request cap. A count of listings, keywords or tags is an output size, never a search budget.
 
-1. Establish the product, buyer country, shop language and delivery format. List the closest accurate product name, a distinguishing feature and a credible alternative. Remove mismatches before research. Keep seller-attributed order and visit queries separate.
-2. Identify one decision the data can change. For example, should a commission lead with “custom pet portrait” or “pet portrait from photo”? Count the full phrase even if it is too long for a tag. A search for the longer phrase says nothing quantitative about a shorter tag.
-3. Reuse relevant dated results first. Honor the seller's research budget across the whole task. A request specifying the source and allowed searches is enough. If a limited allowance would be used without permission, offer a concrete search plan and continue with available evidence. Never purchase credits, change plans or switch shops. For offline or supplied-data-only work, skip live tools.
+| Request | Default new searches |
+| --- | --- |
+| New listing, tags, keyword comparison or other routine SEO | Up to 1 |
+| Refresh or audit | 0 when existing evidence answers the question, otherwise up to 1 |
+| Explicit deep research | Up to 3, stopping as soon as the decision is supported |
+| Explicit search cap | Replace the default with that maximum, including zero |
+
+Before the first new search, use a current allowance from this task or call `get_account_limits` once. Read the shared keyword quota under `capabilities.keyword_research.limits.searches_per_day` and the bulk full-data limit. A plan restriction can coexist with available searches. Never assume null means unlimited. If the count is unknown and unlimited access is not confirmed, continue without new searches.
+
+- At zero remaining, continue immediately with available evidence. At one remaining, ask only if a new lookup would still help and the task cap permits it. Name the proposed term and explain that it would spend the last search. Use it only with specific approval, including advance permission to use the last search. A numeric cap alone does not waive the reserve. If declined, continue without it.
+- Run one lookup at a time. Use fresh remaining counts if returned, otherwise deduct each potentially new search from the last known balance. Track task usage separately. Never reset the budget between tools, variants or retries. Reuse prior results directly. A bulk batch counts once. Stop on restrictions or exhausted allowance. Do not spend extra searches to fill masked cells.
+- For a single lookup prefer related phrases for discovery, single stats for one term, bulk stats for comparison, or top listings for competitor research. For deep research follow up only on an unresolved decision. Report the source and lookups used in seller notes when relevant.
+
+With Python, use `python3 scripts/research_plan.py standard --remaining 4` to check the next action. For later decisions pass the updated remaining count and searches already used, e.g. `python3 scripts/research_plan.py deep --remaining 1 --used 2`. Choose `covered` for sufficient evidence, `refresh` for a remaining gap, `offline` for opt-outs or `unavailable` for no connection. Use `--cap` for an explicit maximum, `--unlimited` only for a confirmed unlimited account and `--allow-last` only for specific approval. The helper returns `search`, `ask` or `continue` (finish without another lookup). It holds no state and spends no searches. Without Python apply the same rules directly.
+
+## No account or no searches left
+
+1. Build candidates from what a buyer actually gets, distinctive features, format, use and audience. Compare at least two plausible buyer phrasings when possible. For a custom digital portrait, “custom pet portrait” names the offer and “portrait from photo” describes the process. Reject “instant download” when the seller draws after purchase.
+2. When web research is allowed, inspect accessible independent product descriptions, specialist guides or other permitted sources for buyer vocabulary. Link the sources actually used. If [Google Trends](https://trends.google.com/trends/explore) is available, compare close synonyms in the same region, time window and chart when that would change the choice. Its [relative Google search interest](https://support.google.com/trends/answer/4365533?hl=en) cannot establish Etsy volume, competition or sales. Sparse or unavailable data is inconclusive. Never put Trends indices into provider reports.
+3. With no web access, use the seller's own product facts and language alone. Label exact phrases found in permitted sources `observed` and newly written phrases `inferred`. Leave reports out of the [offline selector](seo-tools.md). Rank by fit, clarity and distinct buyer intent. Check length, duplicates, misleading terms and category overlap as usual.
+4. Deliver the requested copy or audit, including up to 13 relevant tags. Explain one concrete choice when useful. Without measured demand, say so briefly in seller notes and omit empty metrics tables. Never invent volume or require a signup, login or upload to continue.
 
 ## eRank via a connected assistant
 
-Use the host's [eRank AI Connector](https://erank.com/ai-connector) when available and authorized. [Tool guide](https://help.erank.com/hc/erank-tools-you-can-use-with-the-mcp/). Discover tools by capability or suffix since hosts add prefixes. Use the actual tool schema. Send only public candidate phrases and the target country. Never send customer names, personalizations, order data, shop exports or credentials.
+Use the host's [eRank AI Connector](https://erank.com/ai-connector) within the allowance above. [Tool guide](https://help.erank.com/hc/erank-tools-you-can-use-with-the-mcp/). Discover tools by capability or suffix since hosts add prefixes. Use the actual tool schema.
 
-- Check `get_account_limits` when planning a limited budget or diagnosing restrictions. Check remaining shared keyword searches and full-data keywords per request. Avoid a fresh limits call before every lookup.
 - **One phrase** — call `get_keyword_stats` with `{"marketplace":"etsy","country":"usa","keyword":"custom pet portrait"}` for this US example. Use the country's supported code. Establish the intended market before spending searches.
 - **Compare phrases** — call `get_bulk_keyword_stats` with `{"marketplace":"etsy","country":"usa","keywords":["custom pet portrait","pet portrait from photo"]}`. Dedupe and order by decision value, up to 20 phrases per batch. A batch uses one search. On a plan with only one full result per batch prioritize the most important term. Do not silently spend more searches to fill restricted cells.
 - **Discover alternatives** — when this is the objective, start with `list_related_keywords` with a specific seed, marketplace, country and a small limit, e.g. 15. Reuse the returned metrics. Filter on buyer fit. Suggestions alone are no evidence of sales. Keep trend observations dated and separate from monthly averages.
-- Inspect returned data and restrictions at field level. Match by returned phrase, never position. Report `plan_limited`, `usage_limited` and `no_data` distinctly. Keep a masked value unavailable even if other fields such as trend are visible. Do not reconstruct it. If disconnected, use a seller-provided [Bulk Keyword Tool](https://help.erank.com/hc/bulk-keyword-tool/) table or export.
+- Inspect returned data and restrictions at field level. Match by returned phrase, never position. Report `plan_limited`, `usage_limited` and `no_data` distinctly. Keep a masked value unavailable even if other fields such as trend are visible. Do not reconstruct it. If disconnected, use an existing [Bulk Keyword Tool](https://help.erank.com/hc/bulk-keyword-tool/) report when available or proceed without an account.
 
 Use Etsy **average monthly searches** and optional average clicks and CTR over the preceding 12 months when those are the reported metrics. Record Etsy competition as matching listings. These are eRank estimates. Ignore Google volume, difficulty scores and trend arrays for search counts. If the connector reports a different window, keep that result separate from the standard importer.
 
@@ -46,7 +66,7 @@ Keep each provider's date, period, market and original query beside the numbers.
 
 Use product fit first. Protect relevant shop orders and visits. For equally fitting phrases, prefer direct recent Etsy evidence, then eRank estimates. Within a source compare searches, examine competition and use clicks and CTR as context. High demand with many unrelated matches can lose to a narrower query. Explain any override. Use the best accurate phrase naturally in the title or opening, diversify tags and [check final coverage](seo-tools.md).
 
-For a research request show a compact table with phrase, Etsy searches and listings, eRank searches and competition, and the decision. Give dates and scope once per source. Highlight a specific change or explain why the original wins. Label unavailable data and inferences. Keep research private and out of customer copy and publisher plans.
+For measured research show a compact table with phrase, available provider metrics and the decision. Omit unavailable providers. Give dates and scope once per source. Highlight a specific change or explain why the original wins. Label unavailable data and inferences. Keep research private and out of customer copy and publisher plans.
 
 ## Optional local processing
 

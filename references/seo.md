@@ -16,7 +16,7 @@ For full drafts, SEO research and substantive tag refreshes use [buyer research]
 - Follow [Marketplace Insights and eRank](keyword-data.md) for live eRank tools, research without uploads, permitted imports and how to choose between phrases.
 - Where expressly permitted by Etsy, use [Marketplace Insights](https://help.etsy.com/hc/en-us/articles/35122361353239-How-Do-I-Use-Etsy-s-Marketplace-Insights-Tool) results. Compare searches and listing counts within the same period and scope. A crowded phrase may still fit best. A high searches-to-listings ratio cannot establish conversion or rank. Keep third-party estimates separate. Never simulate autocomplete, volume, competition or sales data.
 - Compare the vocabulary of close public offers, visible buyer comments and the seller's product facts. Check an alternative query to see whether results represent the right type of item. Treat public wording as vocabulary evidence only. Never infer a competitor's private tags from titles or related searches.
-- If the seller wants deeper research without data, give a compact shortlist of exact phrases to check and which decision each would resolve. Do not spend a limited search allowance without authorization.
+- For deeper research follow the [automatic allowance and no-account workflow](keyword-data.md). If no metrics are available, explain which buyer intent each recommended phrase covers.
 
 ## 3. Build and prune a candidate pool
 

@@ -14,11 +14,13 @@ The skill compares buyer intents, flags plural and reordered duplicates, checks 
 
 The [offline SEO tools](references/seo-tools.md) can shortlist up to 13 relevant phrases, compare a rewrite with the original and audit a CSV without editing the shop. The agent supplies product context and evidence. The tools do not estimate search volume or predict rankings.
 
-## Use real keyword data
+## Keyword research with or without an account
 
-> I sell made-to-order digital pet portraits in the US. Choose a seed phrase and use up to one eRank search to find related terms. Compare buyer phrases, show which figures informed the title, and give me 13 relevant tags if they fit.
+> I sell made-to-order digital pet portraits in the US. Research buyer phrases and write an optimized listing. Explain the title choice and give me 13 relevant tags if they fit.
 
-- **Live eRank** — [Connect eRank](https://erank.com/ai-connector) in a supported assistant and specify a buyer country and search budget. The skill can research one term, compare a batch or explore related phrases. Full results depend on your plan. Other assistants can use an eRank table or CSV.
+- **No research accounts** — start with a photo or product details. The skill can use permitted public sources for wording, or work offline. It suggests a title, description and tags based on the product and flags unmeasured demand. Optional [Google Trends](https://support.google.com/trends/answer/4365533?hl=en) comparisons show relative interest on Google only.
+- **Connected eRank** — [Connect eRank](https://erank.com/ai-connector) in a supported assistant for live estimates. No search count needed. Routine work uses up to one new search per request, shared across variants. Refreshes reuse relevant research first. Ask for “deep research” for up to three searches. The assistant asks before using the last daily search unless you already approved it. If the allowance is unknown or exhausted, work continues without new searches.
+- **Your controls** — say “skip eRank”, “work offline” or set a different search cap. A request for 13 tags or five comparable listings does not authorize that many searches.
 - **[Etsy Marketplace Insights](https://help.etsy.com/hc/en-us/articles/35122361353239-How-Do-I-Use-Etsy-s-Marketplace-Insights-Tool)** — optional. The listing API cannot retrieve these figures. [Etsy's terms](https://www.etsy.com/legal/terms-of-use) require express permission for automated access and use of Etsy data in AI prompts. Signing in alone is insufficient. Without that permission, the skill uses connected eRank within your budget for general research. No screenshots required.
 
 The skill compares Etsy's 30-day searches with each phrase's competition and keeps [eRank monthly estimates](https://help.erank.com/hc/bulk-keyword-tool/) separate. It prioritizes terms that brought your shop orders and visits. Only the exact phrase receives its data. A hidden search count stays unknown.

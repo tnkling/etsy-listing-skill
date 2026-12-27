@@ -23,7 +23,7 @@ class Packages(unittest.TestCase):
                 skill = gemini.read("SKILL.md").decode()
                 for ref in re.findall(r"\]\((references/[^)]+)\)", skill):
                     self.assertIn(ref, gemini.namelist())
-                for item in ("scripts/check.py", "scripts/keywords.py", "scripts/seo.py",
+                for item in ("scripts/check.py", "scripts/keywords.py", "scripts/research_plan.py", "scripts/seo.py",
                              "references/keyword-data.md"):
                     self.assertIn(item, gemini.namelist())
 
@@ -33,7 +33,7 @@ class Packages(unittest.TestCase):
             with ZipFile(Path(temp) / "etsy-listing-publisher.zip") as client:
                 self.assertIsNone(client.testzip())
                 for path in ["publisher/__main__.py", "publisher/listings.py", "publisher/api.py",
-                             "publisher/requirements.txt", "scripts/check.py", "scripts/keywords.py",
+                             "publisher/requirements.txt", "scripts/check.py", "scripts/keywords.py", "scripts/research_plan.py",
                              "references/keyword-data.md", "references/publishing.md"]:
                     self.assertIn("etsy-listing-publisher/" + path, client.namelist())
             for suffix in (".zip", "-gemini.zip"):
