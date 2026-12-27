@@ -1,13 +1,15 @@
 ---
 name: etsy-listing-skill
-description: Create, critique or improve Etsy product listings from photos, specs, shop stats or existing copy. Use for Etsy search terms, titles, tags, descriptions, photo plans, variations, dropdowns, personalization prompts, buyer inputs, competitor comparisons and conversion experiments for physical, print-on-demand or digital goods.
+description: Write, critique, save private Etsy drafts, upload assets or publish reviewed listings from photos, specs, shop stats or existing copy. Use for Etsy search terms, titles, tags, descriptions, photo plans, variations, dropdowns, personalization prompts, buyer inputs, competitor comparisons and conversion experiments for physical, print-on-demand or digital goods.
 ---
 
-# Etsy Listing Skill
+# Listing Skill for Etsy Sellers
 
 Start with the purchase decision. Identify what the buyer receives, what makes this specific offer worth choosing, and the most consequential misunderstanding to prevent. Let those answers determine the first photo, title and first two sentences. Keep the seller's voice.
 
 ## Choose the work
+
+- For an actual Etsy shop draft, file upload, connection, draft review or publication, read [Seller publishing](references/publishing.md) first. Use the local publisher only in an authorized environment. Keep ordinary copy requests offline from the shop. Creating a private draft and making it public are separate operations. Never interpret a drafting request as permission to activate a listing. A preview or review token detects changes and does not grant permission. Verify results before reporting any live action.
 
 - For a narrow request, deliver just the requested fields and any essential caveat.
 - For full listings and full rewrites, default to live research before drafting unless the user opts out or supplies a research set. Once the offer is clear, follow [Buyer research](references/research.md). Use web search and open public Etsy pages. Share one comparison across genuinely similar variants. If access is limited, continue with an explicitly provisional draft. For a batch, group multiple views of one product together. Carry shared specs only across confirmed variants. Check each listing separately.
@@ -42,7 +44,7 @@ For full drafts, titles, tags or SEO audits, use [Search and tag selection](refe
 
 ## Deliver and check
 
-For a full draft, lead with clean, separately copyable title, description and comma-separated tags. Follow with relevant shop settings, materials, options and image guidance. Keep seller-only checks, sources and any proposed experiment separate. Adapt to the requested format. Never publish or change a shop on a drafting request.
+For a full draft, lead with clean, separately copyable title, description and comma-separated tags. Follow with relevant shop settings, materials, options and image guidance. Keep seller-only checks, sources and any proposed experiment separate. Adapt to the requested format. Only change a shop for an explicit shop operation using the seller publishing workflow.
 
 Before delivery run the bundled Python 3 checker on generated fields when available. Resolve errors, review warnings, and recheck. Supply only fields being checked as JSON via stdin, using the actual final wording. For tags use an array. For order forms include the supported settings in the optional `order_form` object described in [Buyer inputs](references/buyer-inputs.md). Use fictional examples only.
 

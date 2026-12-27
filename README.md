@@ -1,8 +1,24 @@
-# Etsy Listing Skill
+# Listing Skill for Etsy Sellers
 
 Turn product photos, specifications or existing shop copy into Etsy listings. Research comparable items, write original titles and descriptions, choose search terms and tags, and design the buyer's order form.
 
 **[Download for Claude](https://github.com/tnkling/etsy-listing-skill/releases/latest/download/etsy-listing-skill.zip)** · **[Download for Gemini Apps](https://github.com/tnkling/etsy-listing-skill/releases/latest/download/etsy-listing-skill-gemini.zip)** · [Install in a coding agent](#coding-agents)
+
+## Save a draft or publish on Etsy
+
+The term 'Etsy' is a trademark of Etsy, Inc. This Application uses Etsy's API, but is not endorsed or certified by Etsy.
+
+**[Download the optional local publisher](https://github.com/tnkling/etsy-listing-skill/releases/latest/download/etsy-listing-publisher.zip)** · [Connect your shop and see an example plan](references/publishing.md)
+
+| Action | Result |
+| --- | --- |
+| Write or preview | Draft the copy and inspect a local file plan. No shop changes. |
+| Create a shop draft | Save a real private draft, upload listing images, buyer downloads and supported personalization fields. |
+| Review and publish | Check a specific shop draft, confirm the public offer and fees, activate it and check its live status. |
+
+For live operations use the Git checkout or extract the publisher ZIP into a trusted directory. You need a registered, authorized Etsy app for your shop, OAuth consent, Python 3.10+ and network access. The Claude and Gemini skill ZIPs contain the writing workflow, offline checker and instructions. They do not embed the network client or connect an account. Each seller supplies their own app credentials locally. Never paste keys into chat.
+
+Try “Prepare my listing plan and preview the buyer files without changing my shop.” Then “Create this as a private Etsy draft only.” Once satisfied, request a review before authorizing publication. Publishing incurs [Etsy fees](https://help.etsy.com/hc/en-us/articles/360035902374-Etsy-Fee-Basics). Complete complex variations, paid add-ons and unsupported settings in Shop Manager.
 
 ## Example
 
@@ -68,8 +84,8 @@ Full drafts start with public product research by default. The agent looks for c
 
 Public pages can be incomplete. Review counts cannot establish sales rankings, and suggested tags are original candidates. For stronger evidence, supply relevant shop stats or [Marketplace Insights](https://help.etsy.com/hc/en-us/articles/35122361353239-How-Do-I-Use-Etsy-s-Marketplace-Insights-Tool) results. Say “skip web research” to use only your inputs.
 
-The optional Python 3 checker runs offline without dependencies. It checks field lengths, tag overlap and [buyer input settings](references/buyer-inputs.md). Without Python, the assistant can review these manually. The skill drafts content without publishing or requiring an Etsy API key. Always verify claims and shop-specific controls before publishing.
+The optional Python 3 checker runs offline without dependencies. It checks field lengths, tag overlap and [buyer input settings](references/buyer-inputs.md). Without Python, the assistant can review these manually. Writing and checking copy requires no Etsy API key. Always verify claims and shop-specific controls before publishing.
 
-Run `python3 -m unittest discover -s tests` to test the checker and `python3 tools/package.py` to build both archives in `dist/`.
+Install `publisher/requirements.txt` in a virtual environment. Run `python3 -m unittest discover -s tests` for offline tests using simulated Etsy responses and `python3 tools/package.py` to build all three archives in `dist/`.
 
 Independent project, unaffiliated with Etsy. Released under the [MIT License](LICENSE).

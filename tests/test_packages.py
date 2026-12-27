@@ -24,3 +24,15 @@ class Packages(unittest.TestCase):
                 for ref in re.findall(r"\]\((references/[^)]+)\)", skill):
                     self.assertIn(ref, gemini.namelist())
                 self.assertIn("scripts/check.py", gemini.namelist())
+
+    def test_local_publisher_separate(self):
+        with TemporaryDirectory() as temp:
+            build(Path(temp))
+            with ZipFile(Path(temp) / "etsy-listing-publisher.zip") as client:
+                self.assertIsNone(client.testzip())
+                for path in ["publisher/__main__.py", "publisher/listings.py", "publisher/api.py",
+                             "publisher/requirements.txt", "scripts/check.py", "references/publishing.md"]:
+                    self.assertIn("etsy-listing-publisher/" + path, client.namelist())
+            for suffix in (".zip", "-gemini.zip"):
+                with ZipFile(Path(temp) / (NAME + suffix)) as upload:
+                    self.assertFalse(any("publisher/" in name for name in upload.namelist()))
