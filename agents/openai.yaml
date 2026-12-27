@@ -1,4 +1,4 @@
 interface:
   display_name: "Listing Skill for Etsy Sellers"
-  short_description: "Write, save and publish reviewed Etsy listings"
+  short_description: "Research Etsy SEO, refine tags and publish listings"
   default_prompt: "Use $etsy-listing-skill to turn my product photos and specs into a checked Etsy listing with the right buyer choices."

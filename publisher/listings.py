@@ -7,6 +7,7 @@ from pathlib import Path
 import re
 
 from scripts.check import check
+from scripts.seo import audit
 from .api import need, Stop
 from .custom import delivery, processing, verify_questions, preserve
 
@@ -139,7 +140,9 @@ def preview(path):
         report["advice"].append("Confirm custom brief, proof terms, completion time and post-purchase file delivery.")
     if mode == "physical_made_to_order":
         report["advice"].append("Verify that the processing window covers all production steps before shipping.")
-    return {**snapshot, "fulfillment": mode, "advice": report["advice"], "draft_token": token(snapshot)}
+    seo = audit({key: row[key] for key in ("title", "description", "tags") if key in row})
+    return {**snapshot, "fulfillment": mode, "advice": report["advice"],
+            "seo_review": seo, "draft_token": token(snapshot)}
 
 
 def form(row):

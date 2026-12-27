@@ -1,6 +1,6 @@
 ---
 name: etsy-listing-skill
-description: Write, critique, save private Etsy drafts, upload assets or publish reviewed listings from photos, specs, shop stats or existing copy. Use for Etsy search terms, titles, tags, descriptions, photo plans, variations, dropdowns, personalization, custom commissions, made-to-order goods, buyer inputs, competitor comparisons and conversion experiments for physical, print-on-demand or digital goods.
+description: Write, critique, save private Etsy drafts, upload assets or publish reviewed listings from photos, specs, shop stats or existing copy. Use for Etsy SEO, keyword research, listing CSV audits, titles, tags, descriptions, photo plans, variations, dropdowns, personalization, custom commissions, made-to-order goods, buyer inputs, competitor comparisons and conversion experiments for physical, print-on-demand or digital goods.
 ---
 
 # Listing Skill for Etsy Sellers
@@ -38,7 +38,7 @@ For every full listing, decide whether the buyer needs to choose or provide anyt
 
 ## Compose around buyer questions
 
-For full drafts, titles, tags or SEO audits, use [Search and tag selection](references/seo.md) to build, compare and prune search phrases before writing.
+For full drafts, titles, tags, keyword research and SEO audits, use [Search and tag selection](references/seo.md). For substantive tag optimization use [offline SEO tools](references/seo-tools.md) to compare candidates, check actual field coverage and protect useful search terms. For seller CSVs start with the read-only shop audit. For full optimization and tag refreshes research comparable wording when permitted, even without a full rewrite. Never require paid tools. Keep analytics and suggestions out of API payloads. SEO work alone authorizes no shop edits.
 
 1. Choose one specific buyer query that accurately names the offer. Compare plausible alternatives on fit, evidence and clarity. Avoid declaring a keyword popular without data. Recommend the most specific supported category and available attributes. Mark an unverified category as a search suggestion.
 2. Write a readable title with the item and decisive traits early. Prefer under 15 words where natural. Use occasion or recipient terms only when they define the product. Skip promotional language and synonym chains.

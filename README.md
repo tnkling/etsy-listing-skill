@@ -4,6 +4,16 @@ Turn product photos, specifications or existing shop copy into Etsy listings. Re
 
 **[Download for Claude](https://github.com/tnkling/etsy-listing-skill/releases/latest/download/etsy-listing-skill.zip)** · **[Download for Gemini Apps](https://github.com/tnkling/etsy-listing-skill/releases/latest/download/etsy-listing-skill-gemini.zip)** · [Install in a coding agent](#coding-agents)
 
+## Improve tags and search visibility
+
+Start with a product, an existing listing or a [listing CSV](https://help.etsy.com/hc/en-us/articles/360000343508-How-to-Download-Your-Listing-Information). Add your shop language, category and selected attributes if available. For stronger evidence include search terms from Shop Stats or Marketplace Insights with their dates. No account connection is required.
+
+> Audit my current tags for this custom pet portrait. I deliver a digital file after approval. Keep the search terms that brought orders, show the weakest slots and give me a copyable replacement set.
+
+The skill compares buyer intents, flags plural and reordered duplicates, checks category and attribute overlap and looks for misleading promises. For example, if “portrait from photo” brought orders, keep that phrase where it reads naturally. Drop “instant download” for a commission. A style attribute such as “watercolor” can still be part of a specific tag like “watercolor dog art.”
+
+The [offline SEO tools](references/seo-tools.md) can shortlist up to 13 relevant phrases, compare a rewrite with the original and audit a CSV without editing the shop. The agent supplies product context and evidence. The tools do not estimate search volume or predict rankings.
+
 ## Save a draft or publish on Etsy
 
 The term 'Etsy' is a trademark of Etsy, Inc. This Application uses Etsy's API, but is not endorsed or certified by Etsy.

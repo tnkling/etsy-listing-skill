@@ -235,6 +235,8 @@ class ShopTest(unittest.TestCase):
             path.write_bytes(b"test bytes")
         result = preview(self.path)
         self.assertEqual(len(result["assets"]), 2)
+        self.assertNotIn("seo_review", result["plan"]["listing"])
+        self.assertEqual(result["seo_review"]["slots"][0]["tag"], "weekly meal planner")
         self.assertTrue(result["draft_token"])
         self.assertFalse(self.writes())
 

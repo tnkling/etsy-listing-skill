@@ -1,23 +1,44 @@
 # Search and tag selection
 
-Use [Etsy Keywords 101](https://www.etsy.com/seller-handbook/article/382774281517) for matching guidance. Optimize for a qualified buyer who will be happy with what arrives. Discovery, clicks and orders are separate outcomes.
+Use this workflow for a full listing, keyword research, a tag refresh or a search audit. Deliver only what the seller asked for. Use [Etsy Keywords 101](https://www.etsy.com/seller-handbook/article/382774281517) and [title guidance](https://www.etsy.com/seller-handbook/article/1399426136697) for platform advice. The selection order below is an editorial method. Never describe it as Etsy's ranking formula.
 
-## Build the query set
+## 1. Identify the right search
 
-- Start with what someone would type to buy this exact item. Branch into alternate names, technique, shape, style, fit, intended use, problem solved and recipient where genuinely specific. Consider local vocabulary within the shop language. No fixed quotas per theme.
-- Build more candidates than slots when supported. Track phrase, buyer intent, evidence, product fit and field. Separate shop search terms, Etsy Marketplace Insights data, public phrasing and your own hypotheses. Keep metrics tied to the market and period provided. A competitor phrase can demonstrate vocabulary without proving search demand.
-- Reject inaccurate terms before weighing demand. Prefer a precise match with credible purchase intent over broad popularity. Preserve demonstrated converters. Where evidence is similar, prefer a phrase that adds a distinct route to the item. Never fabricate difficulty, search volume or a numerical SEO grade.
+Start with one sentence in the buyer's words. What exact item are they trying to get, in what form, for what use? Establish shop language, buyer region, category, selected attributes and real differentiators. Use existing copy for language when possible. If those settings are unknown, state a reasonable assumption and do not subtract proposed attributes as if already selected.
 
-## Assign fields
+Create a short list of misleading intents first. For example, a seller-drawn digital portrait from a photo is different from a framed print, a DIY template, a filter or an instant download. A handmade item made after purchase does not automatically qualify as personalized. Reject unsupported materials, unlicensed brand terms, unrelated holidays, invented benefits and delivery promises. A high-volume mismatch still attracts the wrong buyer.
 
-Choose category and attributes first. Use the primary query naturally in a readable title and work important language into the opening sentences. The title should make sense in a truncated search result. A relevant title phrase can also be a tag. Avoid wasting a standalone tag on an exact category or attribute already set.
+## 2. Discover and label phrases
 
-Use all 13 slots when supported, each at most 20 characters including spaces. Prefer familiar multiword phrases. For a longer query preserve meaningful chunks. For example, “personalized ceramic dog bowl” can inform “custom dog bowl” and “ceramic pet dish” if both describe the item. Avoid cutting a word or assuming the chunks guarantee an exact phrase match.
+For full drafts, SEO research and substantive tag refreshes use [buyer research](research.md) when web access is allowed. Skip a fresh search for formatting, mechanical validation or a supplied-data-only request. Preserve useful copy if web access fails. Never require analytics just to write a first draft.
 
-## Challenge each tag
+- Start with actual search phrases the seller supplied. Label a query as order-backed only with explicit query-level attribution for this offer. Total shop orders, listing sales and a search that merely brought visits are different evidence. Record the period and source. Keep the original term available for the final comparison.
+- If available, use [Marketplace Insights](https://help.etsy.com/hc/en-us/articles/35122361353239-How-Do-I-Use-Etsy-s-Marketplace-Insights-Tool) results. Compare searches and listing counts within the same period and scope. A crowded phrase may still fit best. A high searches-to-listings ratio cannot establish conversion or rank. Keep third-party estimates separate. Never simulate autocomplete, volume, competition or sales data.
+- Compare the vocabulary of close public offers, visible buyer comments and the seller's product facts. Check an alternative query to see whether results represent the right type of item. Treat public wording as vocabulary evidence only. Never infer a competitor's private tags from titles or related searches.
+- If the seller wants deeper research without data, give a compact shortlist of exact phrases to check and which decision each would resolve. Do not spend a limited search allowance without authorization.
 
-Ask what buyer this adds beyond the other twelve. Check word reordering, singular/plural pairs, near-synonyms, repetitive stems, unsupported promises and generic filler. Shared nouns can be useful when modifiers change intent. Keep a regional synonym if it reflects real vocabulary. Skip deliberate typos and mixed-language lists.
+## 3. Build and prune a candidate pool
 
-For example, a printable A4 meal planner with a grocery column could earn “meal planner pdf”, “weekly menu”, and “grocery list”. Drop “pdf meal planner” as redundant and “editable planner” unless editing is confirmed. If the seller provides searches that led to orders, check these again after pruning.
+Generate more strong candidates than slots when facts allow. Try several routes into the same offer, such as item and form, subject, technique, material, style, use, fit, customer problem, recipient, occasion or a distinct regional name. No quotas. For each phrase, ask “What would this buyer expect on the first photo and at checkout?” Discard a phrase when the offer fails that test.
 
-For a full listing, provide copyable tags plus a short seller note naming the primary query, secondary intents and evidence level. For a tag audit, show keep, replace and add decisions with reasons, then the final list and character counts. Run the checker. Review flagged overlaps in context. After changes, use the measurement guidance in research.md.
+Prefer specific, natural multiword phrases. Test each term against the rest of the set. Keep shared nouns when the modifier changes what the shopper wants. Drop plural-only variants, rearrangements, deliberate typos, low-information fillers and strings no one would naturally say. Keep a distinct regional expression when relevant. Use one shop language per set. Only use an occasion attribute if the item is designed for that occasion. Occasion tags can describe a genuinely appropriate use.
+
+For a query over 20 characters keep the full phrase where it reads naturally in copy. Derive useful shorter phrases without chopping words. For “custom pet portrait from photo”, consider “custom pet portrait” and “portrait from photo”. Keep the original query's evidence on the original. A new chunk is a hypothesis unless separately observed. A split does not guarantee an exact match.
+
+## 4. Make the fields work together
+
+- Pick the most specific supported category and all relevant attributes. Avoid spending a tag on a standalone exact match already selected there. A longer descriptive phrase containing the attribute can add value.
+- Pick a primary query based on accurate intent, evidence and readability. Write a short title that names the item once with decisive details early. Aim below 15 words when practical. Front-loading helps scanning. Never promise a ranking boost for word order. Compare the title and thumbnail together at small size.
+- In the opening sentences say what arrives, why the feature matters and whether work happens after purchase. Include relevant language naturally. Avoid repeating the title verbatim or inserting a keyword list. Treat alt text as an accessibility field.
+- Use up to 13 tag slots of 20 characters each, aiming for all 13 relevant phrases. A title phrase may also be a good tag. Use the remaining slots for additional intents. Do not change category, title or attribute settings on a tags-only request. If good phrases run out, leave slots open and identify the missing fact that would help.
+
+## 5. Check, compare and deliver
+
+Use the [offline SEO tools](seo-tools.md) to shortlist candidates for a full optimization and check the final wording when available. Review warnings in context. Manually check semantics in every language. If no code execution is available, apply the same decisions directly. Run the ordinary field checker on final copy as well.
+
+For an existing listing, compare original and proposed coverage using the same measured queries and actual settings. Flag any previously productive phrase that disappears. Preserve its wording naturally where possible or explain why accuracy rules it out. Do not assume a specific tag produced a visit. When orders are healthy and evidence weak, suggest a limited change and leave working terms alone.
+
+- **Tags only** — lead with one comma-separated line of final tags. If explanation is welcome, add a brief note about intent, gaps and evidence. No table when the user asks for copy only.
+- **Full listing** — keep copy clean. Put the primary query, strongest additional intents, evidence level and a specific first-photo check in seller notes. Offer a few relevant alternate tags only if useful, each tied to a swap.
+- **Audit or optimization** — give a practical keep / replace / add comparison with exact replacements, reasons and counts. Show the title and opening revision if requested. Distinguish a search exposure problem from poor click-through or conversion. End with one focused test and the metric to watch. Never use invented SEO scores or lift predictions.
+- **Multiple listings** — compare each against its own audience. Shared core tags may be appropriate for a collection. Distinguish genuinely different features without forcing unique filler. Do not claim two listings automatically hurt each other for sharing a term.
