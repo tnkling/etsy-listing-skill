@@ -6,7 +6,7 @@ Turn product photos, specifications or existing shop copy into Etsy listings. Re
 
 ## Improve tags and search visibility
 
-Start with a product, an existing listing or a [listing CSV](https://help.etsy.com/hc/en-us/articles/360000343508-How-to-Download-Your-Listing-Information). Add your shop language, category and selected attributes if available. For stronger evidence include search terms from Shop Stats or Marketplace Insights with their dates. No account connection is required.
+Start with a product, an existing listing or a [listing CSV](https://help.etsy.com/hc/en-us/articles/360000343508-How-to-Download-Your-Listing-Information). Add your shop language, category and selected attributes if available. For stronger evidence, use connected eRank or authorized, dated search data. No account connection is required.
 
 > Audit my current tags for this custom pet portrait. I deliver a digital file after approval. Keep the search terms that brought orders, show the weakest slots and give me a copyable replacement set.
 
@@ -16,10 +16,10 @@ The [offline SEO tools](references/seo-tools.md) can shortlist up to 13 relevant
 
 ## Use real keyword data
 
-> I sell made-to-order digital pet portraits in the US. Use up to one eRank search and this Marketplace Insights screenshot. Compare buyer phrases, show which figures informed the title, and give me 13 relevant tags if they fit.
+> I sell made-to-order digital pet portraits in the US. Choose a seed phrase and use up to one eRank search to find related terms. Compare buyer phrases, show which figures informed the title, and give me 13 relevant tags if they fit.
 
 - **Live eRank** — [Connect eRank](https://erank.com/ai-connector) in a supported assistant and specify a buyer country and search budget. The skill can research one term, compare a batch or explore related phrases. Full results depend on your plan. Other assistants can use an eRank table or CSV.
-- **Etsy Marketplace Insights** — share a dated screenshot or copied rows from [Shop Manager → Stats → Marketplace Insights](https://help.etsy.com/hc/en-us/articles/35122361353239-How-Do-I-Use-Etsy-s-Marketplace-Insights-Tool). The listing API connection does not provide these metrics.
+- **[Etsy Marketplace Insights](https://help.etsy.com/hc/en-us/articles/35122361353239-How-Do-I-Use-Etsy-s-Marketplace-Insights-Tool)** — optional. The listing API cannot retrieve these figures. [Etsy's terms](https://www.etsy.com/legal/terms-of-use) require express permission for automated access and use of Etsy data in AI prompts. Signing in alone is insufficient. Without that permission, the skill uses connected eRank within your budget for general research. No screenshots required.
 
 The skill compares Etsy's 30-day searches with each phrase's competition and keeps [eRank monthly estimates](https://help.erank.com/hc/bulk-keyword-tool/) separate. It prioritizes terms that brought your shop orders and visits. Only the exact phrase receives its data. A hidden search count stays unknown.
 
@@ -118,9 +118,9 @@ Attach a product photo or paste your current listing. Include what the buyer rec
 
 ## How it works
 
-Full drafts start with public product research by default. The agent looks for close substitutes, checks visible item-level demand signals and links to the examples it used. It uses [Etsy’s keyword guidance](https://www.etsy.com/seller-handbook/article/382774281517) to distribute phrases across fields, then reviews tag coverage and checks lengths.
+Full drafts start with research from permitted sources by default. The agent looks for close substitutes, checks visible item-level demand signals and links to the examples it used. It uses [Etsy’s keyword guidance](https://www.etsy.com/seller-handbook/article/382774281517) to distribute phrases across fields, then reviews tag coverage and checks lengths.
 
-Public pages can be incomplete. Review counts cannot establish sales rankings, and suggested tags are original candidates. For stronger evidence, supply relevant shop stats or [Marketplace Insights](https://help.etsy.com/hc/en-us/articles/35122361353239-How-Do-I-Use-Etsy-s-Marketplace-Insights-Tool) results. Say “skip web research” to use only your inputs.
+Public pages can be incomplete. Review counts cannot establish sales rankings, and suggested tags are original candidates. Say “skip web research” to use only your inputs.
 
 The optional Python 3 checker runs offline without dependencies. It checks field lengths, tag overlap and [buyer input settings](references/buyer-inputs.md). Without Python, the assistant can review these manually. Writing and checking copy requires no Etsy API key. Always verify claims and shop-specific controls before publishing.
 
